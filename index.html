@@ -275,7 +275,7 @@ const blankWeek=()=>({weekPlan:0,zonePlans:{},assign:{},marks:{},revenue:{},manu
 
 let curWeek=mondayOf(new Date()), tab='day', selDay=(new Date().getDay()+6)%7;
 function mondayOf(d){const x=new Date(d);const w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);x.setHours(0,0,0,0);return x;}
-const iso=d=>d.toISOString().slice(0,10);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const dayDate=i=>{const d=new Date(curWeek);d.setDate(d.getDate()+i);return d;};
 const fmt=n=>Math.round(n||0).toLocaleString('ru-RU').replace(/,/g,' ')+' ₸';
 const fmtS=n=>{n=Math.round(n||0);return n>=1e6?(n/1e6).toFixed(2).replace('.',',')+' млн':n.toLocaleString('ru-RU').replace(/,/g,' ');};
@@ -609,9 +609,24 @@ function trDom(root){
 /* ================= ХРАНЕНИЕ ================= */
 const KEY='zhaksylyk_v2';
 let storeOK=true;
+/* Одноразовая миграция: раньше ключ недели считался через toISOString(), который переводит
+   локальную полночь понедельника в UTC и сдвигает дату на день раньше (для часовых поясов
+   восточнее UTC). Теперь ключ — настоящая локальная дата. Переносим старые записи на правильный
+   ключ (+1 день), только если новый ключ ещё не занят. */
+function migrateWeekKeys(){
+  if(DB.weekKeyMigrated||!DB.weeks)return;
+  const old=Object.keys(DB.weeks).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k));
+  old.forEach(k=>{
+    const d=new Date(k+'T00:00:00');d.setDate(d.getDate()+1);
+    const nk=iso(d);
+    if(nk!==k&&!DB.weeks[nk]){DB.weeks[nk]=DB.weeks[k];delete DB.weeks[k];}
+  });
+  DB.weekKeyMigrated=true;
+  save();
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){storeOK=false;}cloudQueue();}
 function load(){try{const r=localStorage.getItem(KEY);if(!r)return false;const o=JSON.parse(r);
-  if(o&&o.staff&&o.weeks){Object.assign(DB,o);DB.calcCfg=Object.assign(defaultCalcCfg(),DB.calcCfg||{});return true;}}catch(e){storeOK=false;}return false;}
+  if(o&&o.staff&&o.weeks){Object.assign(DB,o);DB.calcCfg=Object.assign(defaultCalcCfg(),DB.calcCfg||{});migrateWeekKeys();return true;}}catch(e){storeOK=false;}return false;}
 function wipe(){if(!confirm('Удалить все данные с этого устройства? Отменить будет нельзя.'))return;
   try{localStorage.removeItem(KEY);}catch(e){}location.reload();}
 
@@ -659,6 +674,7 @@ async function cloudPull(silent){
     const a=await r.json();
     if(!a.length){await cloudPush();return;}
     if(a[0].rev>CLOUD.rev){CLOUD.applying=true;Object.assign(DB,a[0].data||{});DB.calcCfg=Object.assign(defaultCalcCfg(),DB.calcCfg||{});CLOUD.rev=a[0].rev;
+      migrateWeekKeys();
       CLOUD.applying=false;CLOUD.state='ok';syncBadge();if(!silent)render();else render();return true;}
     CLOUD.state='ok';syncBadge();
   }catch(e){CLOUD.state='err';CLOUD.err=String(e.message||e);syncBadge();}
@@ -1497,7 +1513,7 @@ function loadFile(el){
   const rd=new FileReader();
   rd.onload=e=>{try{const o=JSON.parse(e.target.result);
     if(!o.staff||!o.weeks)throw new Error('не тот файл');
-    Object.assign(DB,o);DB.calcCfg=Object.assign(defaultCalcCfg(),DB.calcCfg||{});render();alert('Данные загружены');
+    Object.assign(DB,o);DB.calcCfg=Object.assign(defaultCalcCfg(),DB.calcCfg||{});migrateWeekKeys();render();alert('Данные загружены');
   }catch(err){alert('Не удалось прочитать: '+err.message);}};
   rd.readAsText(f);
 }
