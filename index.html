@@ -268,7 +268,8 @@ const MON=new Proxy({},{get:(_,i)=>(LANG==='kz'?MON_KZ:MON_RU)[i]});
 const defaultCalcCfg=()=>({shift8:375000,shift7:275000,week8:2200000,week7:1000000,late7:3,late6:4,reviewsPerLate:10});
 const DB={staff:[],zones:[],weeks:{},calcCfg:defaultCalcCfg()};
 const blankWeek=()=>({weekPlan:0,zonePlans:{},assign:{},marks:{},revenue:{},manual:{},notes:[],
-  lateManual:{},lateDays:{},reviews:{},shiftsManual:{},posuda:{},avans:{},overrideLevel:{},overrideReason:{}});
+  lateManual:{},lateDays:{},reviews:{},shiftsManual:{},posuda:{},avans:{},overrideLevel:{},overrideReason:{},
+  schedule:{},violations:[]});
 /* zonePlans: {day:{zone:сумма}}   assign: {day:{zone:[staffId]}} — используются только для расстановки по зонам,
    на расчёт процента больше не влияют. Процент считается по кассе, сменам и опозданиям — см. calc(). */
 
@@ -289,7 +290,28 @@ function W(){
   if(!w.avans)w.avans={};
   if(!w.overrideLevel)w.overrideLevel={};
   if(!w.overrideReason)w.overrideReason={};
+  if(!w.schedule)w.schedule={};
+  if(!w.violations)w.violations=[];
   return w;
+}
+function schedOK(w,sid,day){const m=w.schedule[sid];return !m||m[day]!==false;}
+function toggleSched(sid,day){
+  const w=W();if(!w.schedule[sid])w.schedule[sid]={0:true,1:true,2:true,3:true,4:true,5:true,6:true};
+  w.schedule[sid][day]=!schedOK(w,sid,day);save();render();
+}
+function ackViolation(id){const w=W();const v=w.violations.find(x=>x.id===id);if(v)v.ack=true;save();render();}
+function checkScheduleViolations(w){
+  DB.staff.forEach(s=>{
+    const fgId=fgMatchId(s.name);if(!fgId)return;
+    for(let i=0;i<7;i++){
+      const k=iso(dayDate(i));
+      const rec=(FG_CACHE.days[k]||{})[fgId];
+      if(rec&&rec.in&&!schedOK(w,s.id,i)){
+        if(!w.violations.find(v=>v.staffId===s.id&&v.day===i))
+          w.violations.push({id:'v'+Date.now()+Math.random().toString(36).slice(2,6),day:i,staffId:s.id,ack:false});
+      }
+    }
+  });
 }
 function wkLabel(){const e=new Date(curWeek);e.setDate(e.getDate()+6);
   return `${curWeek.getDate()} ${MON[curWeek.getMonth()]} — ${e.getDate()} ${MON[e.getMonth()]}`;}
@@ -703,6 +725,7 @@ async function fgSyncLate(){
       }
       w.lateDays[s.id]=map;
     });
+    checkScheduleViolations(w);
     save();
   }catch(e){FG_CACHE.err=String(e.message||e);}
   FG_SYNCING=false;render();
@@ -845,9 +868,18 @@ function vDay(){
       <div style="margin-top:11px"><button class="btn gh sm" onclick="pickStaff('${z}')">+ Поставить официанта</button></div>
     </div>`;}).join('');
   const dayNotes=(w.notes||[]).filter(n=>n.day===selDay);
+  const unack=(w.violations||[]).filter(v=>!v.ack);
   document.getElementById('p-day').innerHTML=`
     <div class="pad"><h2 class="t">День по зонам</h2>
       <p class="sub">Утром: поставьте план каждой зоне, выберите, кто работает, и отметьте, кто опоздал.</p></div>
+    ${unack.length?`<div class="pad"><div class="card" style="border-color:var(--red);background:var(--red-l)">
+      <b style="font-family:var(--disp);font-weight:500;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--red)">
+        Нарушения графика</b>
+      ${unack.map(v=>{const s=DB.staff.find(x=>x.id===v.staffId);
+        return `<div class="rowitem"><div class="main"><b>${s?s.name:'—'}</b>
+          <span>Отметился в Face ID в день, когда не стоит в графике — ${DAYS[v.day]}</span></div>
+          <button class="btn gh sm" onclick="ackViolation('${v.id}')">Понятно</button></div>`;}).join('')}
+    </div></div>`:''}
     <div class="chips">${chips}</div>
     <div class="pad">
       ${dayTotal?`<div class="card" style="background:var(--soft);border-color:var(--line2)">
@@ -873,14 +905,14 @@ function vDay(){
       </div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-          <b style="font-family:var(--disp);font-weight:500;font-size:15px;letter-spacing:.06em;text-transform:uppercase">Штрафы и замечания</b>
+          <b style="font-family:var(--disp);font-weight:500;font-size:15px;letter-spacing:.06em;text-transform:uppercase">Записи</b>
           <span class="mini">${DAYS[selDay]}</span></div>
         ${dayNotes.length?dayNotes.map(n=>{const s=DB.staff.find(x=>x.id===n.staffId);
-          return `<div class="rowitem"><div class="main"><b>${s?s.name:'—'}</b><span>${n.text||'без комментария'}</span></div>
-            ${+n.amount?`<span class="val" style="color:var(--red)">−${fmtS(n.amount)}</span>`:'<span class="badge b-dim">замечание</span>'}
+          return `<div class="rowitem"><div class="main"><b>${s?s.name:'—'}</b><span>${noteTypeLabel(n.type)}${n.text?' · '+n.text:''}</span></div>
+            ${+n.amount?`<span class="val" style="color:var(--red)">−${fmtS(n.amount)}</span>`:'<span class="badge b-dim">'+noteTypeLabel(n.type)+'</span>'}
             <button class="x" onclick="rmNote('${n.id}')">×</button></div>`;}).join('')
           :'<div class="mini" style="padding:12px 0">За этот день записей нет</div>'}
-        <div style="margin-top:12px"><button class="btn gh sm" onclick="addNote()">+ Штраф или замечание</button></div>
+        <div style="margin-top:12px"><button class="btn gh sm" onclick="addNote()">+ Запись (замечание / штраф / аванс / посуда)</button></div>
       </div>
     </div>`;
 }
@@ -918,26 +950,31 @@ function unassign(z,id){
   const w=W();const l=(w.assign[selDay]||{})[z]||[];
   w.assign[selDay][z]=l.filter(x=>x!==id);render();
 }
+const NOTE_TYPES=[['remark','Замечание'],['fine','Штраф'],['advance','Аванс'],['dishes','Бой посуды']];
+function noteTypeLabel(t){return (NOTE_TYPES.find(x=>x[0]===t)||NOTE_TYPES[0])[1];}
 function addNote(){
   const act=DB.staff.filter(s=>s.active);
   if(!act.length){alert('Сначала добавьте официантов');return;}
-  sheet(`<div class="sh"><div><b>Штраф или замечание</b>
+  sheet(`<div class="sh"><div><b>Новая запись</b>
       <span>${DAYS[selDay]}, ${dayDate(selDay).getDate()} ${MON[dayDate(selDay).getMonth()]}</span></div>
       <button class="x" onclick="closeSheet()">×</button></div>
     <label class="f"><span>Официант</span><select id="nSt">
       ${act.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></label>
-    <label class="f"><span>Сумма штрафа, ₸</span>
-      <input type="number" id="nA" inputmode="numeric" placeholder="0 — если просто замечание" step="1000"></label>
-    <label class="f"><span>За что</span>
-      <textarea id="nT" rows="3" placeholder="Спор с гостем, грязная форма"></textarea></label>
+    <label class="f"><span>Тип записи</span><select id="nTy">
+      ${NOTE_TYPES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label>
+    <label class="f"><span>Сумма, ₸</span>
+      <input type="number" id="nA" inputmode="numeric" placeholder="0 — если без суммы" step="1000"></label>
+    <label class="f"><span>За что / комментарий</span>
+      <textarea id="nT" rows="3" placeholder="Спор с гостем, разбитая тарелка, выдан аванс"></textarea></label>
     <button class="btn" onclick="saveNote()">Записать</button>`);
 }
 function saveNote(){
   const staffId=document.getElementById('nSt').value,amount=+document.getElementById('nA').value||0;
+  const type=document.getElementById('nTy').value;
   const text=document.getElementById('nT').value.trim();
   if(!amount&&!text){alert('Укажите сумму или комментарий');return;}
   const w=W();if(!w.notes)w.notes=[];
-  w.notes.push({id:'n'+Date.now(),day:selDay,staffId,amount,text});
+  w.notes.push({id:'n'+Date.now(),day:selDay,staffId,amount,type,text});
   closeSheet();render();
 }
 function rmNote(id){const w=W();w.notes=(w.notes||[]).filter(n=>n.id!==id);render();}
@@ -1028,7 +1065,7 @@ function vCalc(){
             ${p.posuda?`посуда −${fmtS(p.posuda)}`:''}${p.posuda&&p.avans?' · ':''}${p.avans?`аванс −${fmtS(p.avans)}`:''}</div>`:''}
           ${p.reason?`<div class="mini" style="margin-top:6px">причина 9%: ${p.reason}</div>`:''}
           ${p.notes.length?`<div style="margin-top:9px">${p.notes.map(n=>
-            `<div class="mini">• ${DAYS[n.day]}: ${n.text||'замечание'}${+n.amount?` — ${fmtS(n.amount)}`:''}</div>`).join('')}</div>`:''}
+            `<div class="mini">• ${DAYS[n.day]}: ${noteTypeLabel(n.type)}${n.text?' — '+n.text:''}${+n.amount?` — ${fmtS(n.amount)}`:''}</div>`).join('')}</div>`:''}
           <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px">
             <b style="font-family:var(--disp);font-weight:500;font-size:19px">${fmt(p.pay)}</b>
             <button class="btn gh sm" onclick="openWeekly('${p.s.id}')">Смены, опоздания, 9%</button>
@@ -1119,10 +1156,10 @@ function printPdf(){
         <td class="n">${p.fine?'−'+fmt(p.fine):'—'}</td><td class="n"><b>${fmt(p.pay)}</b></td></tr>`).join('')}</tbody>
       <tfoot><tr><td colspan="10">Итого к выплате</td><td class="n">${fmt(r.fund)}</td></tr></tfoot></table>
     ${r.rows.some(p=>p.notes.length)?`<div style="margin-top:14px">
-      <b style="font-size:10pt">Штрафы и замечания за неделю</b>
-      <table class="pr" style="margin-top:6px"><thead><tr><th>День</th><th>Официант</th><th>Причина</th><th class="n">Сумма</th></tr></thead>
+      <b style="font-size:10pt">Записи за неделю</b>
+      <table class="pr" style="margin-top:6px"><thead><tr><th>День</th><th>Официант</th><th>Тип</th><th>Комментарий</th><th class="n">Сумма</th></tr></thead>
       <tbody>${r.rows.flatMap(p=>p.notes.map(n=>`<tr><td>${DAYS[n.day]}</td><td>${p.s.name}</td>
-        <td>${n.text||'замечание'}</td><td class="n">${+n.amount?fmt(n.amount):'—'}</td></tr>`)).join('')}</tbody></table></div>`:''}
+        <td>${noteTypeLabel(n.type)}</td><td>${n.text||'—'}</td><td class="n">${+n.amount?fmt(n.amount):'—'}</td></tr>`)).join('')}</tbody></table></div>`:''}
     ${r.rows.some(p=>p.hasOverride)?`<div style="margin-top:14px">
       <b style="font-size:10pt">Уровень 9% назначен вручную</b>
       <table class="pr" style="margin-top:6px"><thead><tr><th>Официант</th><th>Причина</th></tr></thead>
@@ -1176,6 +1213,22 @@ function vMore(){
             вручную по конкретному официанту, в его карточке на вкладке «Расчёт».
         </div>
         <div style="margin-top:12px"><button class="btn gh sm" onclick="editCalcCfg()">Настроить пороги</button></div>
+      </div>
+
+      <h3 class="s">График на неделю</h3>
+      <div class="card">
+        <div class="mini" style="margin-bottom:11px">Отметьте, кто в какой день работает на этой неделе.
+          Если официант откроет Face ID в день, когда его нет в графике — на вкладке «Сегодня» появится предупреждение.</div>
+        ${DB.staff.filter(s=>s.active).length?DB.staff.filter(s=>s.active).map(s=>`
+          <div style="margin-bottom:12px">
+            <b style="font-size:13.5px">${s.name}</b>
+            <div style="display:flex;gap:5px;margin-top:7px">
+              ${[0,1,2,3,4,5,6].map(d=>{const on=schedOK(w,s.id,d);
+                return `<button onclick="toggleSched('${s.id}',${d})" style="flex:1;padding:8px 0;border-radius:8px;
+                  border:1px solid ${on?'var(--gr)':'var(--line2)'};background:${on?'var(--gr-l)':'var(--card)'};
+                  color:${on?'var(--gr-d)':'var(--muted)'};font-weight:700;font-size:12px">${DAYS[d]}</button>`;}).join('')}
+            </div>
+          </div>`).join(''):'<div class="mini">Сначала добавьте официантов</div>'}
       </div>
 
       <h3 class="s">Выгрузка за неделю</h3>
