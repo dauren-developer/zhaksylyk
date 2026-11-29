@@ -268,7 +268,7 @@ const MON=new Proxy({},{get:(_,i)=>(LANG==='kz'?MON_KZ:MON_RU)[i]});
 const defaultCalcCfg=()=>({shift8:375000,shift7:275000,week8:2200000,week7:1000000,late7:3,late6:4,reviewsPerLate:10});
 const DB={staff:[],zones:[],weeks:{},calcCfg:defaultCalcCfg()};
 const blankWeek=()=>({weekPlan:0,zonePlans:{},assign:{},marks:{},revenue:{},manual:{},notes:[],
-  lateManual:{},lateDays:{},reviews:{},shiftsManual:{},posuda:{},avans:{},overrideLevel:{},overrideReason:{},
+  lateManual:{},lateDays:{},lateExcused:{},reviews:{},shiftsManual:{},posuda:{},avans:{},overrideLevel:{},overrideReason:{},
   schedule:{},violations:[]});
 /* zonePlans: {day:{zone:сумма}}   assign: {day:{zone:[staffId]}} — используются только для расстановки по зонам,
    на расчёт процента больше не влияют. Процент считается по кассе, сменам и опозданиям — см. calc(). */
@@ -292,6 +292,7 @@ function W(){
   if(!w.overrideReason)w.overrideReason={};
   if(!w.schedule)w.schedule={};
   if(!w.violations)w.violations=[];
+  if(!w.lateExcused)w.lateExcused={};
   return w;
 }
 function schedOK(w,sid,day){const m=w.schedule[sid];return !m||m[day]!==false;}
@@ -299,7 +300,23 @@ function toggleSched(sid,day){
   const w=W();if(!w.schedule[sid])w.schedule[sid]={0:true,1:true,2:true,3:true,4:true,5:true,6:true};
   w.schedule[sid][day]=!schedOK(w,sid,day);save();render();
 }
-function ackViolation(id){const w=W();const v=w.violations.find(x=>x.id===id);if(v)v.ack=true;save();render();}
+function ackViolation(id){
+  const w=W();const v=w.violations.find(x=>x.id===id);if(!v)return;
+  const legit=confirm('Это был разрешённый выход (например, подмена заболевшего коллеги)?\n\nОК — график обновится, предупреждение больше не появится.\nОтмена — просто закрыть предупреждение.');
+  if(legit){
+    if(!w.schedule[v.staffId])w.schedule[v.staffId]={0:true,1:true,2:true,3:true,4:true,5:true,6:true};
+    w.schedule[v.staffId][v.day]=true;
+  }
+  v.ack=true;save();render();
+}
+function toggleExcuse(sid){
+  const w=W();
+  if(!((w.lateDays[sid]||{})[selDay])){alert('Опоздание в этот день не зафиксировано Face ID');return;}
+  if(!w.lateExcused[sid])w.lateExcused[sid]={};
+  if(w.lateExcused[sid][selDay]){delete w.lateExcused[sid][selDay];save();render();return;}
+  const reason=prompt('Причина, по которой опоздание не нужно учитывать (необязательно):','уважительная причина')||'уважительная причина';
+  w.lateExcused[sid][selDay]=reason;save();render();
+}
 function checkScheduleViolations(w){
   DB.staff.forEach(s=>{
     const fgId=fgMatchId(s.name);if(!fgId)return;
@@ -788,7 +805,8 @@ function calc(){
     const fact=+(w.revenue[s.iiko||s.name]||0);
     const shifts=+((w.shiftsManual||{})[s.id])||0;
     const lateDayMap=(w.lateDays||{})[s.id];
-    const lateRaw=lateDayMap?Object.keys(lateDayMap).length:(+((w.lateManual||{})[s.id])||0);
+    const excusedMap=(w.lateExcused||{})[s.id]||{};
+    const lateRaw=lateDayMap?Object.keys(lateDayMap).filter(d=>!excusedMap[d]).length:(+((w.lateManual||{})[s.id])||0);
     const reviews=+((w.reviews||{})[s.id])||0;
     const covered=Math.floor(reviews/(cfg.reviewsPerLate||10));
     const late=Math.max(0,lateRaw-covered);
@@ -894,12 +912,14 @@ function vDay(){
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:11px">
           ${DB.staff.filter(s=>s.active).map(s=>{
             const late=!!((w.lateDays[s.id]||{})[selDay]);
-            return `<span style="padding:9px 13px;border-radius:100px;display:inline-block;
-              border:1px solid ${late?'var(--red)':'var(--line2)'};background:${late?'var(--red-l)':'var(--card)'};
-              color:${late?'var(--red)':'var(--ink)'};font-weight:700;font-size:13.5px">
-              ${s.short||s.name.split(' ')[0]}${late?' · опоздал':''}</span>`;}).join('')}
+            const excused=!!((w.lateExcused[s.id]||{})[selDay]);
+            const eff=late&&!excused;
+            return `<button onclick="toggleExcuse('${s.id}')" style="padding:9px 13px;border-radius:100px;
+              border:1px solid ${eff?'var(--red)':'var(--line2)'};background:${eff?'var(--red-l)':'var(--card)'};
+              color:${eff?'var(--red)':'var(--ink)'};font-weight:700;font-size:13.5px">
+              ${s.short||s.name.split(' ')[0]}${late?(excused?' · уваж. причина':' · опоздал'):''}</button>`;}).join('')}
         </div>
-        <div class="hint" style="margin-top:9px">${FG_CACHE.err?'Face Guard: '+FG_CACHE.err:'Опоздания подтягиваются автоматически из Face Guard, вручную не отмечаются.'}
+        <div class="hint" style="margin-top:9px">${FG_CACHE.err?'Face Guard: '+FG_CACHE.err:'Опоздания подтягиваются автоматически из Face Guard. Нажмите на опоздавшего, чтобы снять опоздание по уважительной причине.'}
           ${FG_CACHE.ts?' · обновлено '+new Date(FG_CACHE.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):''}</div>
         <button class="btn gh sm" style="margin-top:9px" onclick="fgSyncLate()">${FG_SYNCING?'Обновление…':'Обновить из Face Guard'}</button>
       </div>
