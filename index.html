@@ -733,7 +733,7 @@ function cloudSaveCfg(u,k){CLOUD.url=u.replace(/\/+$/,'');CLOUD.key=k;CLOUD.on=!
   try{localStorage.setItem(CKEY,JSON.stringify({url:CLOUD.url,key:CLOUD.key}));}catch(e){}}
 function cloudOff(){CLOUD.on=false;CLOUD.state='off';try{localStorage.removeItem(CKEY);}catch(e){}syncBadge();render();}
 function authLoad(){try{Object.assign(AUTH,JSON.parse(localStorage.getItem(AKEY)||'{}'));}catch(e){}roleUpd().then(()=>{try{render();}catch(_){}});}
-/* Роли (только интерфейс): пороги и 9% — хозяйка и владелец; удаление/загрузка данных — только владелец. */
+/* Роли (только интерфейс): пороги — все, кто вошёл; 9% — хозяйка и владелец; удаление/загрузка данных — только владелец. */
 const OWNER_H=['e4010389fd1ac2e75d68351656d63832f396d5e70cd659d70780339cb4f27b69','226eaa441786b1cefffe28a5569e0206c9cb3a4ecd525cf6057885f96294e33a'];
 let ROLE_H='';
 async function roleUpd(){const e=(AUTH.email||'').trim().toLowerCase();ROLE_H='';if(!e)return;
@@ -1404,8 +1404,7 @@ function vMore(){
           • Итоговый уровень — меньший из двух. 9% в расчёте не участвует — хозяйка ставит его
             вручную по конкретному официанту, в его карточке на вкладке «Расчёт».
         </div>
-        ${isOwner()?`<div style="margin-top:12px"><button class="btn gh sm" onclick="editCalcCfg()">Настроить пороги</button></div>`
-          :`<div class="mini" style="margin-top:10px">Пороги меняет только хозяйка.</div>`}
+        <div style="margin-top:12px"><button class="btn gh sm" onclick="editCalcCfg()">Настроить пороги</button></div>
       </div>
 
       <h3 class="s">График работы</h3>
@@ -1462,7 +1461,7 @@ function vMore(){
 const typeName=t=>t==='pct'?'проценты':(t==='bool'?'да / нет':'число');
 function addZone(){const z=prompt('Название зоны:');if(z&&z.trim()&&!DB.zones.includes(z.trim())){DB.zones.push(z.trim());render();}}
 function rmZone(z){if(confirm('Убрать зону «'+z+'»?')){DB.zones=DB.zones.filter(x=>x!==z);render();}}
-function editCalcCfg(){if(!isOwner())return;
+function editCalcCfg(){
   const c=DB.calcCfg;
   sheet(`<div class="sh"><div><b>Правила расчёта</b><span>пороги можно менять</span></div>
       <button class="x" onclick="closeSheet()">×</button></div>
