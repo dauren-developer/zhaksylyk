@@ -1194,6 +1194,46 @@ function matchStaff(nm){
   return s||null;
 }
 
+/* Строгое сравнение имени из отчёта бухгалтера: порядок слов не важен, казахские буквы = русские.
+   Совпадение — все слова, либо фамилия+имя (первые два слова) в любом порядке. Только однозначно. */
+const nameKey=s=>norm(s).split(' ').filter(Boolean).sort().join(' ');
+const name2Key=s=>norm(s).split(' ').filter(Boolean).slice(0,2).sort().join(' ');
+function repMatch(nm){
+  const k=nameKey(nm),k2=name2Key(nm);
+  let c=DB.staff.filter(s=>nameKey(s.iiko||'')===k||nameKey(s.name)===k);
+  if(!c.length)c=DB.staff.filter(s=>name2Key(s.iiko||'')===k2||name2Key(s.name)===k2);
+  if(c.length>1){const a=c.filter(s=>s.active);if(a.length===1)return a[0];return null;}
+  return c[0]||null;
+}
+/* Сверка отчёта бухгалтера со списком официантов (а он — из Face Guard) */
+function repCheck(w){
+  const names=Object.keys(w.revenue||{});if(!names.length)return null;
+  const linked=new Set(),notIn=[],inactive=[];
+  names.forEach(nm=>{const s=DB.staff.find(x=>(x.iiko||x.name)===nm)||repMatch(nm);
+    if(!s)notIn.push(nm);else if(!s.active)inactive.push({nm,s});else linked.add(s.id);});
+  const noRep=DB.staff.filter(s=>s.active&&!linked.has(s.id));
+  return {notIn,inactive,noRep,lost:notIn.concat(inactive.map(x=>x.nm)).reduce((a,n)=>a+(+w.revenue[n]||0),0)};
+}
+function repCheckCard(w){
+  const c=repCheck(w);if(!c||(!c.notIn.length&&!c.inactive.length&&!c.noRep.length))return '';
+  const li=(t,b)=>`<div class="rowitem" style="border:none;padding:6px 0"><div class="main"><b>${t}</b><span>${b}</span></div></div>`;
+  return `<div class="card" style="border-color:var(--red,#d9534f)">
+    <h3 class="s" style="margin-top:0">Отчёт бухгалтера и Face Guard не сходятся</h3>
+    ${c.lost?`<div class="note warn" style="margin:0 0 8px">Касса ${fmt(c.lost)} из отчёта не попала в расчёт.</div>`:''}
+    ${c.notIn.map(n=>li(n+' · '+fmtS(w.revenue[n]),'Есть в отчёте, но нет среди официантов. Добавьте в Face Guard с должностью «Официант». Если он уже есть под другим именем — «Ещё» → «Официанты» → ✎ у него → впишите имя как в отчёте.')).join('')}
+    ${c.inactive.map(x=>li(x.nm+' · '+fmtS(w.revenue[x.nm]),'Есть в отчёте, но удалён из Face Guard (в «Уволенных»). Если ещё работает — добавьте обратно в Face Guard.')).join('')}
+    ${c.noRep.map(s=>`<div class="rowitem" style="border:none;padding:6px 0"><div class="main"><b>${s.name}</b>
+      <span>Работает по Face Guard, но в отчёте его нет. Ушёл — удалите в Face Guard. Работал — в отчёте имя записано иначе: впишите его.</span></div>
+      <button class="x" onclick="editStaff('${s.id}')">✎</button></div>`).join('')}
+  </div>`;
+}
+function repTemplate(){
+  const rows=[['Официант','Сумма продаж','За посуду','Авансы']];
+  DB.staff.filter(s=>s.active).sort((a,b)=>a.name.localeCompare(b.name,'ru')).forEach(s=>rows.push([s.iiko||s.name,'','','']));
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:30},{wch:16},{wch:12},{wch:12}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Отчёт');XLSX.writeFile(wb,`Шаблон_для_бухгалтера_${iso(curWeek)}.xlsx`);
+}
+
 /* ================= РАСЧЁТ ================= */
 function vCalc(){
   head('Расчёт','итог недели');
@@ -1207,6 +1247,7 @@ function vCalc(){
       <p class="sub">Уровень — по кассе за смену (или за неделю, если смены не внесены) и по опозданиям.
         9% ставится вручную по каждому официанту отдельно.</p>
       ${weekChecklist(w,r)}
+      ${repCheckCard(w)}
       <div class="kpis">
         <div class="kpi"><small>Касса недели</small><b>${fmtS(r.factTotal)}</b></div>
         <div class="kpi"><small>К выплате</small><b>${fmtS(r.fund)}</b>
@@ -1422,6 +1463,8 @@ function vMore(){
           касса ${fmt(Object.values(w.revenue).reduce((a,b)=>a+b,0))}</div>`:''}
         <div class="hint">Принимает и «Ведомость заработной платы», и старый отчёт iiko по зонам.
           Если в файле есть колонки «за посуду» и «авансы» — заберёт их тоже.</div>
+        <button class="btn gh sm" style="margin-top:10px" onclick="repTemplate()">Скачать шаблон для бухгалтера</button>
+        <div class="hint">Шаблон с колонками «Официант, Сумма продаж, За посуду, Авансы» и уже вписанными именами всех официантов.</div>
       </div>
       <div class="card">
         <div class="rowitem"><div class="main"><b>Опоздания</b>
@@ -1628,20 +1671,30 @@ function loadIiko(el){
     });
     if(!Object.keys(rev).length){alert('В файле не нашлось строк с выручкой официантов');return;}
     W().revenue=rev;
+    /* привязываем имя из отчёта к официанту, даже если слова в другом порядке */
+    let linkedN=0;
+    Object.keys(rev).forEach(nm=>{
+      if(DB.staff.some(x=>(x.iiko||x.name)===nm))return;
+      const s=repMatch(nm);if(s&&!rev[s.iiko||s.name]){s.iiko=nm;linkedN++;}
+    });
     if(colPosuda>=0||colAvans>=0){
       const w=W();
       Object.entries(rev).forEach(([nm])=>{
-        const s=matchStaff(nm);if(!s)return;
+        const s=DB.staff.find(x=>(x.iiko||x.name)===nm);if(!s)return;
         if(colPosuda>=0&&posuda[nm])w.posuda[s.id]=posuda[nm];
         if(colAvans>=0&&avans[nm])w.avans[s.id]=avans[nm];
       });
     }
     render();
-    const miss=Object.keys(rev).filter(n=>!matchStaff(n));
+    const c=repCheck(W());
     alert('Загружено: '+Object.keys(rev).length+' официантов, касса '+fmt(Object.values(rev).reduce((a,b)=>a+b,0))
       +(colPosuda>=0?'\nПосуда — забрана из файла':'')
       +(colAvans>=0?'\nАвансы — забраны из файла':'')
-      +(miss.length?'\n\nНе найдены в системе: '+miss.join(', '):''));
+      +(linkedN?'\nСвязано по имени: '+linkedN:'')
+      +(c&&c.notIn.length?'\n\nНет среди официантов: '+c.notIn.join(', '):'')
+      +(c&&c.inactive.length?'\nУдалены из Face Guard, но есть в отчёте: '+c.inactive.map(x=>x.nm).join(', '):'')
+      +(c&&c.noRep.length?'\nНет в отчёте: '+c.noRep.map(s=>s.name).join(', '):'')
+      +(c&&(c.notIn.length||c.inactive.length||c.noRep.length)?'\n\nПодробно — на вкладке «Расчёт».':''));
   });
 }
 function readXlsx(f,cb){
