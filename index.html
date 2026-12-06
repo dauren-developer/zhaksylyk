@@ -781,8 +781,11 @@ function errText(code,body){
 /* ================= FACE GUARD — авто-опоздания ================= */
 const FG_URL='https://iurclpqmjnrzmyhspzcr.supabase.co';
 const FG_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1cmNscHFtam5yem15aHNwemNyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5NDE1ODksImV4cCI6MjEwNDUxNzU4OX0.GBmcKXVlYh8nri2-20XrwlRh93BxLUXrXiSc8IH4ISc';
-const FG_EMAIL='kiosk@zhaksylyk.kz', FG_PASS='123456789';
+/* Пароль Face Guard в коде больше НЕ хранится: на каждом устройстве вводится один раз,
+   дальше сохраняется только refresh-токен. */
+const FG_EMAIL='kiosk@zhaksylyk.kz', FG_RKEY='fg_refresh_v1';
 const FG_AUTH={token:'',exp:0};
+let FG_ASKED=false;
 let FG_CACHE={staff:[],days:{},ts:0,err:''};
 let FG_SYNCING=false;
 const KZ_LETTER_MAP={'қ':'к','ғ':'г','ң':'н','ү':'у','ұ':'у','ө':'о','һ':'х','і':'и'};
@@ -792,12 +795,24 @@ function fgNormName(s){
   return t;
 }
 function fgShortName(s){const p=fgNormName(s).split(' ');return p.slice(0,2).join(' ');}
-async function fgSignIn(){
-  const r=await fetch(`${FG_URL}/auth/v1/token?grant_type=password`,{method:'POST',
-    headers:{apikey:FG_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:FG_EMAIL,password:FG_PASS})});
-  const a=await r.json();
-  if(!r.ok)throw new Error(a.error_description||a.msg||'Face Guard: не удалось войти');
+async function fgToken(grant,body){
+  const r=await fetch(`${FG_URL}/auth/v1/token?grant_type=${grant}`,{method:'POST',
+    headers:{apikey:FG_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const a=await r.json().catch(()=>({}));
+  if(!r.ok)return {err:a.error_description||a.msg||('Face Guard: ошибка входа '+r.status)};
   FG_AUTH.token=a.access_token;FG_AUTH.exp=Date.now()+(a.expires_in||3600)*1000;
+  try{localStorage.setItem(FG_RKEY,a.refresh_token||'');}catch(e){}
+  return {};
+}
+async function fgSignIn(){
+  let rt='';try{rt=localStorage.getItem(FG_RKEY)||'';}catch(e){}
+  if(rt){const x=await fgToken('refresh_token',{refresh_token:rt});if(!x.err)return;}
+  if(FG_ASKED)throw new Error('Face Guard: нужен вход (обновите страницу)');
+  FG_ASKED=true;
+  const pass=prompt('Пароль Face Guard ('+FG_EMAIL+') — нужен один раз на этом устройстве, чтобы подтягивать опоздания:');
+  if(!pass)throw new Error('Face Guard: вход не выполнен');
+  const x=await fgToken('password',{email:FG_EMAIL,password:pass});
+  if(x.err)throw new Error(x.err);
 }
 async function fgEnsureToken(){if(!FG_AUTH.token||Date.now()>FG_AUTH.exp-60000)await fgSignIn();}
 async function fgPull(force){
