@@ -898,7 +898,12 @@ async function fgSyncLate(){
       for(let i=0;i<7;i++){
         const k=iso(dayDate(i));
         const rec=(FG_CACHE.days[k]||{})[fgId];
-        if(rec&&rec.late)map[i]=true;
+        if(rec&&rec.late){
+          map[i]=true;
+          // админ в Face Guard отметил «уважительная причина» — опоздание не считается
+          if(rec.excused){if(!w.lateExcused[s.id])w.lateExcused[s.id]={};w.lateExcused[s.id][i]=(rec.reason||'уважительная причина')+' (Face Guard)';}
+          else if(w.lateExcused[s.id]&&String(w.lateExcused[s.id][i]||'').includes('(Face Guard)'))delete w.lateExcused[s.id][i];
+        }
       }
       w.lateDays[s.id]=map;
     });
