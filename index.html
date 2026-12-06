@@ -1198,10 +1198,21 @@ function matchStaff(nm){
    Совпадение — все слова, либо фамилия+имя (первые два слова) в любом порядке. Только однозначно. */
 const nameKey=s=>norm(s).split(' ').filter(Boolean).sort().join(' ');
 const name2Key=s=>norm(s).split(' ').filter(Boolean).slice(0,2).sort().join(' ');
+function lev1(a,b){ // расстояние не больше 1 буквы
+  if(a===b)return true;if(Math.abs(a.length-b.length)>1)return false;
+  let i=0;while(i<a.length&&a[i]===b[i])i++;
+  return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i);
+}
+function near2(x,y){ // фамилия и имя совпадают с точностью до одной буквы в каждом (слова длиннее 3 букв)
+  const a=norm(x).split(' ').filter(Boolean).slice(0,2),b=norm(y).split(' ').filter(Boolean).slice(0,2);
+  if(a.length<2||b.length<2||a.concat(b).some(t=>t.length<4))return false;
+  return (lev1(a[0],b[0])&&lev1(a[1],b[1]))||(lev1(a[0],b[1])&&lev1(a[1],b[0]));
+}
 function repMatch(nm){
   const k=nameKey(nm),k2=name2Key(nm);
   let c=DB.staff.filter(s=>nameKey(s.iiko||'')===k||nameKey(s.name)===k);
   if(!c.length)c=DB.staff.filter(s=>name2Key(s.iiko||'')===k2||name2Key(s.name)===k2);
+  if(!c.length)c=DB.staff.filter(s=>near2(nm,s.iiko||'')||near2(nm,s.name)); // «Мариа» = «Мария»
   if(c.length>1){const a=c.filter(s=>s.active);if(a.length===1)return a[0];return null;}
   return c[0]||null;
 }
@@ -1227,11 +1238,14 @@ function repCheckCard(w){
       <button class="x" onclick="editStaff('${s.id}')">✎</button></div>`).join('')}
   </div>`;
 }
-function repTemplate(){
-  const rows=[['Официант','Сумма продаж','За посуду','Авансы']];
-  DB.staff.filter(s=>s.active).sort((a,b)=>a.name.localeCompare(b.name,'ru')).forEach(s=>rows.push([s.iiko||s.name,'','','']));
-  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:30},{wch:16},{wch:12},{wch:12}];
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Отчёт');XLSX.writeFile(wb,`Шаблон_для_бухгалтера_${iso(curWeek)}.xlsx`);
+function repTemplate(){ // в точности форма бухгалтера «Ведомость Заработной платы»
+  const e=new Date(curWeek);e.setDate(e.getDate()+6);const d=x=>new Date(x).toLocaleDateString('ru-RU');
+  const rows=[['',`Ведомость Заработной платы  с ${d(curWeek)} г по ${d(e)} г`],
+    ['№','Официант заказа','Сумма продаж','На каком %','доплата','итого начислено','за посуду ','','авансы','итого к получению','Подпись']];
+  DB.staff.filter(s=>s.active).map(s=>s.iiko||s.name).sort((a,b)=>a.localeCompare(b,'ru'))
+    .forEach((n,i)=>rows.push([String(i+1),n,'','','','','','','','','']));
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:4},{wch:30},{wch:14},{wch:11},{wch:9},{wch:15},{wch:11},{wch:3},{wch:11},{wch:17},{wch:12}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Лист2');XLSX.writeFile(wb,`Ведомость_${iso(curWeek)}.xlsx`);
 }
 
 /* ================= РАСЧЁТ ================= */
@@ -1464,7 +1478,7 @@ function vMore(){
         <div class="hint">Принимает и «Ведомость заработной платы», и старый отчёт iiko по зонам.
           Если в файле есть колонки «за посуду» и «авансы» — заберёт их тоже.</div>
         <button class="btn gh sm" style="margin-top:10px" onclick="repTemplate()">Скачать шаблон для бухгалтера</button>
-        <div class="hint">Шаблон с колонками «Официант, Сумма продаж, За посуду, Авансы» и уже вписанными именами всех официантов.</div>
+        <div class="hint">Та же «Ведомость Заработной платы», что делает бухгалтер, но с уже вписанными именами всех официантов из Face Guard — чтобы имена совпадали.</div>
       </div>
       <div class="card">
         <div class="rowitem"><div class="main"><b>Опоздания</b>
