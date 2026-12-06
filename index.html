@@ -46,6 +46,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
 button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
 button{background:none;border:none;cursor:pointer;padding:0;transition:background-color .15s,border-color .15s,color .15s}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wkcl{padding:6px 10px;margin:12px 0}
+.wkst{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 4px;border-bottom:1px solid var(--line);color:var(--ink)}
+.wkst:last-child{border-bottom:0}
+.wkst:disabled{opacity:.75;cursor:default}
+.wkn{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;
+  background:var(--chip);color:var(--muted);border:1px solid var(--line2)}
+.wkst.ok .wkn{background:var(--mint-l);color:var(--mint);border-color:transparent}
+.wkt{display:flex;flex-direction:column;gap:2px}.wkt b{font-size:14px;font-weight:600}.wkt small{font-size:12px;color:var(--muted)}
+.wkst.ok .wkt b{color:var(--ink2)}
 .app{max-width:560px;margin:0 auto}
 .pad{padding:0 16px}
 .num{font-variant-numeric:tabular-nums}
@@ -373,18 +382,18 @@ function W(){
   if(!w.lateExcused)w.lateExcused={};
   return w;
 }
-function schedOK(w,sid,day){const m=w.schedule[sid];return !m||m[day]!==false;}
-function toggleSched(sid,day){
-  const w=W();if(!w.schedule[sid])w.schedule[sid]={0:true,1:true,2:true,3:true,4:true,5:true,6:true};
-  w.schedule[sid][day]=!schedOK(w,sid,day);save();render();
+/* График берётся ТОЛЬКО из Face Guard → Баптаулар → «Жұмыс кестесі».
+   Нет графика у человека в Face Guard — считаем, что работать может в любой день. */
+function fgSchedOf(sid){
+  const s=DB.staff.find(x=>x.id===sid);if(!s)return null;
+  const fgId=fgMatchId(s.name);if(!fgId)return null;
+  const f=FG_CACHE.staff.find(x=>x.id===fgId);
+  const sc=f&&f.sched;if(!sc||!Object.values(sc).some(d=>d&&d.start))return null;
+  return sc;
 }
+function schedOK(w,sid,day){const sc=fgSchedOf(sid);return !sc||!!(sc[day]&&sc[day].start);}
 function ackViolation(id){
   const w=W();const v=w.violations.find(x=>x.id===id);if(!v)return;
-  const legit=confirm('Это был разрешённый выход (например, подмена заболевшего коллеги)?\n\nОК — график обновится, предупреждение больше не появится.\nОтмена — просто закрыть предупреждение.');
-  if(legit){
-    if(!w.schedule[v.staffId])w.schedule[v.staffId]={0:true,1:true,2:true,3:true,4:true,5:true,6:true};
-    w.schedule[v.staffId][v.day]=true;
-  }
   v.ack=true;save();render();
 }
 function toggleExcuse(sid){
@@ -476,8 +485,8 @@ const TR={
 "Нажмите на имя — отметится опоздание за этот день. Нажмите ещё раз — снимет.":
   "Есімді басыңыз — осы күнге кешігу белгіленеді. Тағы басса — алынады.",
 "опоздал":"кешікті",
-"Утром: поставьте план каждой зоне, выберите, кто работает, и отметьте, кто опоздал.":
-  "Таңертең: әр аймаққа жоспар қойып, кім жұмыс істейтінін таңдап, кім кешіккенін белгілеңіз.",
+"Утром: поставьте план каждой зоне и выберите, кто в ней работает. Опоздания придут сами из Face ID.":
+  "Таңертең: әр аймаққа жоспар қойып, онда кім жұмыс істейтінін таңдаңыз. Кешігулер Face ID-дан өзі келеді.",
 "опоздания — по дням, остальное — раз в неделю":"кешігу — күн сайын, қалғаны — аптасына бір рет",
 "Опоздания за неделю:":"Аптадағы кешігулер:",
 "Остальное — раз в неделю":"Қалғаны — аптасына бір рет",
@@ -705,7 +714,7 @@ function migrateWeekKeys(){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){storeOK=false;}cloudQueue();}
 function load(){try{const r=localStorage.getItem(KEY);if(!r)return false;const o=JSON.parse(r);
   if(o&&o.staff&&o.weeks){Object.assign(DB,o);DB.calcCfg=Object.assign(defaultCalcCfg(),DB.calcCfg||{});migrateWeekKeys();return true;}}catch(e){storeOK=false;}return false;}
-function wipe(){if(!confirm('Удалить все данные с этого устройства? Отменить будет нельзя.'))return;
+function wipe(){if(!isSuper())return;if(!confirm('Удалить все данные с этого устройства? Отменить будет нельзя.'))return;
   try{localStorage.removeItem(KEY);}catch(e){}location.reload();}
 
 /* ================= ОБЛАКО ================= */
@@ -723,7 +732,15 @@ function cloudLoadCfg(){
 function cloudSaveCfg(u,k){CLOUD.url=u.replace(/\/+$/,'');CLOUD.key=k;CLOUD.on=!!(u&&k);
   try{localStorage.setItem(CKEY,JSON.stringify({url:CLOUD.url,key:CLOUD.key}));}catch(e){}}
 function cloudOff(){CLOUD.on=false;CLOUD.state='off';try{localStorage.removeItem(CKEY);}catch(e){}syncBadge();render();}
-function authLoad(){try{Object.assign(AUTH,JSON.parse(localStorage.getItem(AKEY)||'{}'));}catch(e){}}
+function authLoad(){try{Object.assign(AUTH,JSON.parse(localStorage.getItem(AKEY)||'{}'));}catch(e){}roleUpd().then(()=>{try{render();}catch(_){}});}
+/* Роли (только интерфейс): пороги и 9% — хозяйка и владелец; удаление/загрузка данных — только владелец. */
+const OWNER_H=['e4010389fd1ac2e75d68351656d63832f396d5e70cd659d70780339cb4f27b69','226eaa441786b1cefffe28a5569e0206c9cb3a4ecd525cf6057885f96294e33a'];
+let ROLE_H='';
+async function roleUpd(){const e=(AUTH.email||'').trim().toLowerCase();ROLE_H='';if(!e)return;
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(e));
+    ROLE_H=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}catch(_){}}
+const isOwner=()=>!CLOUD.on||OWNER_H.includes(ROLE_H);
+const isSuper=()=>!CLOUD.on||ROLE_H===OWNER_H[1];
 function authSave(){try{localStorage.setItem(AKEY,JSON.stringify(AUTH));}catch(e){}}
 function authClear(){AUTH.token='';AUTH.refresh='';AUTH.email='';AUTH.exp=0;try{localStorage.removeItem(AKEY);}catch(e){}}
 const H=()=>({apikey:CLOUD.key,Authorization:'Bearer '+(AUTH.token||CLOUD.key),'Content-Type':'application/json'});
@@ -891,12 +908,12 @@ async function doLogin(){
   const err=document.getElementById('lgErr'),btn=document.getElementById('lgB');
   if(!e||!p){err.textContent='Введите почту и пароль';err.style.display='block';return;}
   btn.disabled=true;btn.textContent='Вхожу…';
-  try{await signIn(e,p);closeSheet();await cloudPull();render();
+  try{await signIn(e,p);await roleUpd();closeSheet();await cloudPull();render();
     clearInterval(CLOUD.timer);CLOUD.timer=setInterval(()=>cloudPull(true),8000);}
   catch(ex){err.textContent=String(ex.message||ex);err.style.display='block';
     btn.disabled=false;btn.textContent='Войти';}
 }
-function logout(){authClear();CLOUD.state='err';syncBadge();loginScreen();}
+function logout(){authClear();ROLE_H='';CLOUD.state='err';syncBadge();loginScreen();}
 
 /* ================= РАСЧЁТ ================= */
 /* Уровень считается из двух потолков — берётся МЕНЬШИЙ:
@@ -932,10 +949,11 @@ function calc(){
     const reason=(w.overrideReason||{})[s.id]||'';
     const notes=(w.notes||[]).filter(n=>n.staffId===s.id);
     const fine=notes.reduce((a,n)=>a+(+n.amount||0),0);
-    const pay=fact*lvl/100-posuda-avans-fine;
+    const raw=fact*lvl/100-posuda-avans-fine;
+    const pay=Math.max(0,raw), debt=raw<0?Math.round(-raw):0; // минус не выплачивается — это долг официанта
     out.fund+=pay;out.factTotal+=fact;
     out.rows.push({s,fact,shifts,late,lateRaw,reviews,covered,posuda,avans,mode,avg,cashLvl,lateLvl,autoLvl,
-      hasOverride,lvl,reason,pay,fine,notes});
+      hasOverride,lvl,reason,pay,debt,fine,notes});
   });
   out.rows.sort((a,b)=>b.fact-a.fact);
   return out;
@@ -996,7 +1014,7 @@ function vDay(){
   const unack=(w.violations||[]).filter(v=>!v.ack);
   document.getElementById('p-day').innerHTML=`
     <div class="pad"><h2 class="t">День по зонам</h2>
-      <p class="sub">Утром: поставьте план каждой зоне, выберите, кто работает, и отметьте, кто опоздал.</p></div>
+      <p class="sub">Утром: поставьте план каждой зоне и выберите, кто в ней работает. Опоздания придут сами из Face ID.</p></div>
     ${unack.length?`<div class="pad"><div class="card alert">
       <b class="ct" style="color:var(--red)">
         Нарушения графика</b>
@@ -1156,9 +1174,7 @@ function vCalc(){
     <div class="pad"><h2 class="t">Расчёт недели</h2>
       <p class="sub">Уровень — по кассе за смену (или за неделю, если смены не внесены) и по опозданиям.
         9% ставится вручную по каждому официанту отдельно.</p>
-      ${miss.length?`<div class="note am"><b>Не хватает данных:</b>
-        ${miss.map(([t,k])=>`<div style="margin-top:6px">• ${t} —
-          <button style="color:inherit;text-decoration:underline;font-weight:700" onclick="go('${k}')">заполнить</button></div>`).join('')}</div>`:''}
+      ${weekChecklist(w,r)}
       <div class="kpis">
         <div class="kpi"><small>Касса недели</small><b>${fmtS(r.factTotal)}</b></div>
         <div class="kpi"><small>К выплате</small><b>${fmtS(r.fund)}</b>
@@ -1170,6 +1186,7 @@ function vCalc(){
           <div class="pc-h">
             <b>${p.s.name}</b><span class="lvl l${p.lvl}">${p.lvl}%</span></div>
           <div class="pay num">${fmt(p.pay)}</div>
+          ${p.debt?`<div class="note warn" style="margin:6px 0 0">Вычеты больше заработка — к выплате 0. Долг официанта: <b>${fmt(p.debt)}</b></div>`:''}
           <div class="pc-m">
             <span class="mini">Касса ${fmtS(p.fact)}</span>
             <span class="mini">${p.mode==='shift'?`За смену ${fmtS(p.avg)}`:'без смен — по неделе'}</span>
@@ -1197,6 +1214,22 @@ function vCalc(){
         <button class="btn gh" onclick="exportXls()">Excel</button></div>`:''}
     </div>`;
 }
+/* Порядок недели: 5 шагов, каждый кликабелен */
+function weekChecklist(w,r){
+  const n=r.rows.length, hasRev=Object.keys(w.revenue).length>0;
+  const withShifts=r.rows.filter(p=>(w.shiftsManual||{})[p.s.id]!=null).length;
+  const firstNoShift=r.rows.find(p=>(w.shiftsManual||{})[p.s.id]==null);
+  const nOv=Object.keys(w.overrideLevel||{}).length;
+  const steps=[
+    [hasRev,'Загрузить отчёт бухгалтера',hasRev?`${Object.keys(w.revenue).length} официантов`:'вкладка «Ещё»',`go('more')`],
+    [n&&withShifts===n,'Смены, посуда, авансы',n?`внесено у ${withShifts} из ${n}`:'сначала отчёт',firstNoShift?`openWeekly('${firstNoShift.s.id}')`:''],
+    [!!FG_CACHE.ts&&!FG_CACHE.err,'Опоздания из Face ID',FG_CACHE.err?'нет связи — нажмите':FG_CACHE.ts?'обновлено '+new Date(FG_CACHE.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'нажмите, чтобы обновить',`fgSyncLate()`],
+    [nOv>0,'9% — по желанию хозяйки',nOv?`назначено: ${nOv}`:'не назначено',''],
+    [false,'Отчёт в PDF','когда всё выше готово',n?`printPdf()`:'']];
+  return `<div class="card wkcl">${steps.map(([ok,t,s,act],i)=>`
+    <button class="wkst ${ok?'ok':''}" ${act?`onclick="${act}"`:'disabled'}>
+      <span class="wkn">${ok?'✓':i+1}</span><span class="wkt"><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>`;
+}
 function openWeekly(sid){
   const s=DB.staff.find(x=>x.id===sid),w=W();
   const dayMap=w.lateDays[sid]||{};
@@ -1218,7 +1251,7 @@ function openWeekly(sid){
       <input type="number" inputmode="numeric" id="wkPo" value="${(w.posuda||{})[sid]??''}"></label>
     <label class="f"><span>Авансы, ₸ (вычитается)</span>
       <input type="number" inputmode="numeric" id="wkAv" value="${(w.avans||{})[sid]??''}"></label>
-    <h3 class="s">9% вручную</h3>
+    ${isOwner()?`<h3 class="s">9% вручную</h3>
     <label class="f"><span>Уровень</span><select id="wkOv">
       <option value="">Не назначать — считать автоматически</option>
       <option value="9" ${(w.overrideLevel||{})[sid]==='9'||(w.overrideLevel||{})[sid]===9?'selected':''}>9%</option>
@@ -1227,7 +1260,8 @@ function openWeekly(sid){
       <option value="6" ${(w.overrideLevel||{})[sid]==='6'||(w.overrideLevel||{})[sid]===6?'selected':''}>6%</option>
     </select></label>
     <label class="f"><span>Причина</span>
-      <textarea id="wkRe" rows="2" placeholder="за что именно">${(w.overrideReason||{})[sid]||''}</textarea></label>
+      <textarea id="wkRe" rows="2" placeholder="за что именно">${(w.overrideReason||{})[sid]||''}</textarea></label>`
+    :`<div class="mini" style="margin:6px 0 14px">9% назначает только хозяйка.${(w.overrideLevel||{})[sid]?` Сейчас: ${(w.overrideLevel||{})[sid]}%.`:''}</div>`}
     <button class="btn" onclick="saveWeekly('${sid}')">Сохранить</button>`);
 }
 function saveWeekly(sid){
@@ -1235,21 +1269,22 @@ function saveWeekly(sid){
   const rv=document.getElementById('wkRv').value,
         sh=document.getElementById('wkSh').value,
         po=document.getElementById('wkPo').value, av=document.getElementById('wkAv').value,
-        ov=document.getElementById('wkOv').value, re=document.getElementById('wkRe').value.trim();
+        ovEl=document.getElementById('wkOv'), reEl=document.getElementById('wkRe');
   if(rv==='')delete w.reviews[sid];else w.reviews[sid]=+rv;
   if(sh==='')delete w.shiftsManual[sid];else w.shiftsManual[sid]=+sh;
   if(po==='')delete w.posuda[sid];else w.posuda[sid]=+po;
   if(av==='')delete w.avans[sid];else w.avans[sid]=+av;
-  if(ov===''){delete w.overrideLevel[sid];delete w.overrideReason[sid];}
-  else{w.overrideLevel[sid]=+ov;w.overrideReason[sid]=re;}
+  if(ovEl&&isOwner()){const ov=ovEl.value,re=reEl?reEl.value.trim():'';
+    if(ov===''){delete w.overrideLevel[sid];delete w.overrideReason[sid];}
+    else{w.overrideLevel[sid]=+ov;w.overrideReason[sid]=re;}}
   closeSheet();render();
 }
 function exportXls(){
   const r=calc();
-  const rows=[['Официант','Смен','Опозданий (было)','Отзывов','Опозданий (после)','Касса, ₸','За смену, ₸','Уровень %','Посуда','Авансы','Штрафы','К выплате']];
+  const rows=[['Официант','Смен','Опозданий (было)','Отзывов','Опозданий (после)','Касса, ₸','За смену, ₸','Уровень %','Посуда','Авансы','Штрафы','К выплате','Долг']];
   r.rows.forEach(p=>rows.push([p.s.name,p.shifts||'',p.lateRaw,p.reviews||'',p.late,Math.round(p.fact),
-    p.avg!=null?Math.round(p.avg):'',p.lvl,Math.round(p.posuda),Math.round(p.avans),Math.round(p.fine),Math.round(p.pay)]));
-  rows.push(['ИТОГО','','','','','','','','','','',Math.round(r.fund)]);
+    p.avg!=null?Math.round(p.avg):'',p.lvl,Math.round(p.posuda),Math.round(p.avans),Math.round(p.fine),Math.round(p.pay),p.debt||'']));
+  rows.push(['ИТОГО','','','','','','','','','','',Math.round(r.fund),'']);
   const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,'Выплата');XLSX.writeFile(wb,`Выплата_${iso(curWeek)}.xlsx`);
 }
@@ -1272,7 +1307,7 @@ function printPdf(){
         <td class="n">${fmt(p.fact)}</td>
         <td class="n">${p.mode==='shift'?fmt(p.avg):'—'}</td><td class="n">${p.lvl}%${p.hasOverride?' *':''}</td>
         <td class="n">${p.posuda?'−'+fmt(p.posuda):'—'}</td><td class="n">${p.avans?'−'+fmt(p.avans):'—'}</td>
-        <td class="n">${p.fine?'−'+fmt(p.fine):'—'}</td><td class="n"><b>${fmt(p.pay)}</b></td></tr>`).join('')}</tbody>
+        <td class="n">${p.fine?'−'+fmt(p.fine):'—'}</td><td class="n"><b>${fmt(p.pay)}</b>${p.debt?`<br><small>долг ${fmt(p.debt)}</small>`:''}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td colspan="10">Итого к выплате</td><td class="n">${fmt(r.fund)}</td></tr></tfoot></table>
     ${r.rows.some(p=>p.notes.length)?`<div style="margin-top:14px">
       <b style="font-size:10pt">Записи за неделю</b>
@@ -1331,21 +1366,15 @@ function vMore(){
           • Итоговый уровень — меньший из двух. 9% в расчёте не участвует — хозяйка ставит его
             вручную по конкретному официанту, в его карточке на вкладке «Расчёт».
         </div>
-        <div style="margin-top:12px"><button class="btn gh sm" onclick="editCalcCfg()">Настроить пороги</button></div>
+        ${isOwner()?`<div style="margin-top:12px"><button class="btn gh sm" onclick="editCalcCfg()">Настроить пороги</button></div>`
+          :`<div class="mini" style="margin-top:10px">Пороги меняет только хозяйка.</div>`}
       </div>
 
-      <h3 class="s">График на неделю</h3>
+      <h3 class="s">График работы</h3>
       <div class="card">
-        <div class="mini" style="margin-bottom:11px">Отметьте, кто в какой день работает на этой неделе.
-          Если официант откроет Face ID в день, когда его нет в графике — на вкладке «Сегодня» появится предупреждение.</div>
-        ${DB.staff.filter(s=>s.active).length?DB.staff.filter(s=>s.active).map(s=>`
-          <div style="margin-bottom:12px">
-            <b style="font-size:13.5px">${s.name}</b>
-            <div class="dsws">
-              ${[0,1,2,3,4,5,6].map(d=>{const on=schedOK(w,s.id,d);
-                return `<button onclick="toggleSched('${s.id}',${d})" class="dsw ${on?'on':''}" aria-pressed="${on}">${DAYS[d]}</button>`;}).join('')}
-            </div>
-          </div>`).join(''):'<div class="mini">Сначала добавьте официантов</div>'}
+        <div class="mini">График (дни и часы) ставится в одном месте — <b>Face Guard → Баптаулар → «Жұмыс кестесі»</b>.
+          Отсюда он подтягивается сам. Если официант отметится в Face ID в нерабочий по графику день —
+          на вкладке «Сегодня» появится предупреждение.</div>
       </div>
 
       <h3 class="s">Выгрузка за неделю</h3>
@@ -1383,19 +1412,19 @@ function vMore(){
       <div class="card">
         <div class="rowbtns">
           <button class="btn gh sm" onclick="saveFile()">Сохранить в файл</button>
-          <button class="btn gh sm" onclick="document.getElementById('fL').click()">Загрузить файл</button></div>
+          ${isSuper()?`<button class="btn gh sm" onclick="document.getElementById('fL').click()">Загрузить файл</button>`:''}</div>
         <input type="file" id="fL" accept=".json" style="display:none" onchange="loadFile(this)">
         <div class="note ${storeOK?'':'warn'}" style="margin-top:12px">
           ${storeOK?'Всё сохраняется на этом устройстве само. Закрытие вкладки данные не удалит.'
                    :'Автосохранение недоступно — обязательно сохраняйте в файл.'}</div>
-        <div style="margin-top:12px"><button class="del" onclick="wipe()">Удалить все данные</button></div>
+        ${isSuper()?`<div style="margin-top:12px"><button class="del" onclick="wipe()">Удалить все данные</button></div>`:''}
       </div>
     </div>`;
 }
 const typeName=t=>t==='pct'?'проценты':(t==='bool'?'да / нет':'число');
 function addZone(){const z=prompt('Название зоны:');if(z&&z.trim()&&!DB.zones.includes(z.trim())){DB.zones.push(z.trim());render();}}
 function rmZone(z){if(confirm('Убрать зону «'+z+'»?')){DB.zones=DB.zones.filter(x=>x!==z);render();}}
-function editCalcCfg(){
+function editCalcCfg(){if(!isOwner())return;
   const c=DB.calcCfg;
   sheet(`<div class="sh"><div><b>Правила расчёта</b><span>пороги можно менять</span></div>
       <button class="x" onclick="closeSheet()">×</button></div>
@@ -1589,7 +1618,7 @@ function saveFile(){
   const a=document.createElement('a');a.href=URL.createObjectURL(b);
   a.download=`Жаксылык_${iso(new Date())}.json`;a.click();URL.revokeObjectURL(a.href);
 }
-function loadFile(el){
+function loadFile(el){if(!isSuper())return;
   const f=el.files[0];if(!f)return;
   const rd=new FileReader();
   rd.onload=e=>{try{const o=JSON.parse(e.target.result);
