@@ -388,7 +388,9 @@ function fgSchedOf(sid){
   const s=DB.staff.find(x=>x.id===sid);if(!s)return null;
   const fgId=fgIdOf(s);if(!fgId)return null;
   const f=FG_CACHE.staff.find(x=>x.id===fgId);
-  const sc=f&&f.sched;if(!sc||!Object.values(sc).some(d=>d&&d.start))return null;
+  const sc=f&&f.sched;if(!sc)return null;
+  const wk=sc.w&&sc.w[iso(curWeek)];if(wk)return wk; // отдельный график на эту неделю (с датами)
+  if(![0,1,2,3,4,5,6].some(i=>sc[i]&&sc[i].start))return null;
   return sc;
 }
 function schedOK(w,sid,day){const sc=fgSchedOf(sid);return !sc||!!(sc[day]&&sc[day].start);}
