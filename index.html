@@ -386,7 +386,7 @@ function W(){
    Нет графика у человека в Face Guard — считаем, что работать может в любой день. */
 function fgSchedOf(sid){
   const s=DB.staff.find(x=>x.id===sid);if(!s)return null;
-  const fgId=fgMatchId(s.name);if(!fgId)return null;
+  const fgId=fgIdOf(s);if(!fgId)return null;
   const f=FG_CACHE.staff.find(x=>x.id===fgId);
   const sc=f&&f.sched;if(!sc||!Object.values(sc).some(d=>d&&d.start))return null;
   return sc;
@@ -406,7 +406,7 @@ function toggleExcuse(sid){
 }
 function checkScheduleViolations(w){
   DB.staff.forEach(s=>{
-    const fgId=fgMatchId(s.name);if(!fgId)return;
+    const fgId=fgIdOf(s);if(!fgId)return;
     for(let i=0;i<7;i++){
       const k=iso(dayDate(i));
       const rec=(FG_CACHE.days[k]||{})[fgId];
@@ -851,14 +851,46 @@ function fgMatchId(staffName){
   if(!hit)hit=FG_CACHE.staff.find(x=>fgShortName(x.name)===short);
   return hit?hit.id:null;
 }
+/* Связь официанта с Face Guard: по сохранённому id, иначе по имени */
+function fgIdOf(s){
+  if(s.fgId&&FG_CACHE.staff.some(x=>x.id===s.fgId))return s.fgId;
+  return fgMatchId(s.name);
+}
+/* Состав официантов ведётся в Face Guard (должность «Официант»):
+   новый официант там — появляется здесь; удалён / сменил должность — здесь «уволен» (история остаётся). */
+const fgIsWaiter=r=>/официант|даяшы/i.test(String(r||''));
+function fgSyncStaff(){
+  const fgW=FG_CACHE.staff.filter(x=>x.active!==false&&fgIsWaiter(x.role));
+  if(!FG_CACHE.staff.length||!fgW.length)return null; // пустой ответ — ничего не трогаем
+  const added=[],off=[],back=[];
+  fgW.forEach(f=>{
+    let s=DB.staff.find(x=>x.fgId===f.id);
+    if(!s){const full=fgNormName(f.name),short=fgShortName(f.name);
+      s=DB.staff.find(x=>!x.fgId&&fgNormName(x.name)===full)||DB.staff.find(x=>!x.fgId&&fgShortName(x.name)===short);}
+    if(s){s.fgId=f.id;
+      if(!s.active&&s.autoOff){s.active=true;delete s.autoOff;back.push(s.name);}}
+    else{DB.staff.push({id:'s'+Date.now()+Math.floor(Math.random()*9999),name:f.name,
+      short:String(f.name).trim().split(/\s+/)[1]||String(f.name).trim().split(/\s+/)[0],iiko:f.name,active:true,fgId:f.id,auto:true});
+      added.push(f.name);}
+  });
+  DB.staff.forEach(s=>{
+    if(!s.fgId||!s.active)return;
+    if(!fgW.some(f=>f.id===s.fgId)){s.active=false;s.autoOff=true;off.push(s.name);}
+  });
+  if(added.length||off.length||back.length){
+    DB.fgStaffLog={t:Date.now(),added,off,back};save();
+  }
+  return {added,off,back};
+}
 async function fgSyncLate(){
   if(FG_SYNCING)return;FG_SYNCING=true;
   try{
     await fgPull(true);
     if(FG_CACHE.err){FG_SYNCING=false;render();return;}
+    fgSyncStaff();
     const w=W();
     DB.staff.forEach(s=>{
-      const fgId=fgMatchId(s.name);
+      const fgId=fgIdOf(s);
       if(!fgId)return;
       const map={};
       for(let i=0;i<7;i++){
@@ -1334,6 +1366,12 @@ function vMore(){
 
       <h3 class="s">Официанты</h3>
       <div class="card">
+        <div class="note" style="margin:0 0 12px">Состав подтягивается из Face Guard сам: сотрудник с должностью «Официант»
+          появится здесь, удалённый или сменивший должность — уйдёт в «Уволенные» (история расчётов сохранится).
+          ${DB.fgStaffLog?`<br><b>Последнее изменение ${new Date(DB.fgStaffLog.t).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}:</b>
+            ${[DB.fgStaffLog.added.length?'добавлены: '+DB.fgStaffLog.added.join(', '):'',
+               DB.fgStaffLog.off.length?'уволены: '+DB.fgStaffLog.off.join(', '):'',
+               (DB.fgStaffLog.back||[]).length?'вернулись: '+DB.fgStaffLog.back.join(', '):''].filter(Boolean).join('; ')}`:''}</div>
         ${DB.staff.filter(s=>s.active).length
           ?DB.staff.filter(s=>s.active).map(s=>`<div class="rowitem">
             <div class="main"><b>${s.name}</b></div>
@@ -1480,7 +1518,9 @@ function saveStaff(id){
   else DB.staff.push({id:'s'+Date.now()+Math.floor(Math.random()*99),name:n,short:sh,iiko:i||n,active:true});
   closeSheet();render();
 }
-function toggleStaff(id){const s=DB.staff.find(x=>x.id===id);s.active=!s.active;closeSheet();render();}
+function toggleStaff(id){const s=DB.staff.find(x=>x.id===id);s.active=!s.active;
+  if(s.active&&s.autoOff){delete s.autoOff;delete s.fgId;} // вернули вручную — авто-синхронизация его больше не увольняет
+  closeSheet();render();}
 function delStaff(id){
   const s=DB.staff.find(x=>x.id===id);
   if(!confirm('Удалить «'+s.name+'» полностью? Его смены, планы и расчёты за все недели тоже сотрутся. Отменить будет нельзя.'))return;
