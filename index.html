@@ -894,10 +894,12 @@ async function fgSyncLate(){
     DB.staff.forEach(s=>{
       const fgId=fgIdOf(s);
       if(!fgId)return;
-      const map={};
+      const map={},early={};
       for(let i=0;i<7;i++){
         const k=iso(dayDate(i));
         const rec=(FG_CACHE.days[k]||{})[fgId];
+        // ушёл раньше без уважительной причины — считается как одно опоздание
+        if(rec&&rec.early&&!rec.earlyExcused)early[i]=rec.early;
         if(rec&&rec.late){
           map[i]=true;
           // админ в Face Guard отметил «уважительная причина» — опоздание не считается
@@ -906,6 +908,8 @@ async function fgSyncLate(){
         }
       }
       w.lateDays[s.id]=map;
+      if(!w.earlyDays)w.earlyDays={};
+      w.earlyDays[s.id]=early;
     });
     checkScheduleViolations(w);
     save();
@@ -969,7 +973,8 @@ function calc(){
     const shifts=+((w.shiftsManual||{})[s.id])||0;
     const lateDayMap=(w.lateDays||{})[s.id];
     const excusedMap=(w.lateExcused||{})[s.id]||{};
-    const lateRaw=lateDayMap?Object.keys(lateDayMap).filter(d=>!excusedMap[d]).length:(+((w.lateManual||{})[s.id])||0);
+    const early=Object.keys(((w.earlyDays||{})[s.id])||{}).length;
+    const lateRaw=(lateDayMap?Object.keys(lateDayMap).filter(d=>!excusedMap[d]).length:(+((w.lateManual||{})[s.id])||0))+early;
     const reviews=+((w.reviews||{})[s.id])||0;
     const covered=Math.floor(reviews/(cfg.reviewsPerLate||10));
     const late=Math.max(0,lateRaw-covered);
@@ -991,7 +996,7 @@ function calc(){
     const raw=fact*lvl/100-posuda-avans-fine;
     const pay=Math.max(0,raw), debt=raw<0?Math.round(-raw):0; // минус не выплачивается — это долг официанта
     out.fund+=pay;out.factTotal+=fact;
-    out.rows.push({s,fact,shifts,late,lateRaw,reviews,covered,posuda,avans,mode,avg,cashLvl,lateLvl,autoLvl,
+    out.rows.push({s,fact,shifts,late,lateRaw,early,reviews,covered,posuda,avans,mode,avg,cashLvl,lateLvl,autoLvl,
       hasOverride,lvl,reason,pay,debt,fine,notes});
   });
   out.rows.sort((a,b)=>b.fact-a.fact);
@@ -1116,7 +1121,7 @@ function fgArrivalsCard(i){
     :k>today?'<div class="mini" style="padding:10px 0">Этот день ещё не наступил</div>'
     :`${came.length?came.map(f=>{const r=day[f.id],sc=fgSchedOf(f,k),fw=forWho(f.id);
         return `<div class="rowitem"><div class="main"><b>${f.name}</b>
-          <span>${f.role||''}${sc?' · по графику '+sc.start:' · не в графике'}${fw?' · вместо '+nm(fw):''}${r.subBy?' · вместо него: '+nm(r.subBy):''}</span></div>
+          <span>${f.role||''}${sc?' · по графику '+sc.start:' · не в графике'}${fw?' · вместо '+nm(fw):''}${r.subBy?' · вместо него: '+nm(r.subBy):''}${r.early?' · ушёл в '+r.early+(r.earlyExcused?' (уваж.)':' — без уваж. причины'):''}</span></div>
           <span class="badge ${r.late?(r.excused?'b-am':'b-no'):'b-ok'}">${r.in}${r.late?(r.excused?' · уваж.':' · опоздал'):''}</span></div>`;}).join('')
       :'<div class="mini" style="padding:10px 0">Никто не отметился</div>'}
     ${missing.length?`<div class="mini" style="margin-top:10px"><b>По графику, но не отметились:</b> ${missing.map(f=>f.name.split(' ').slice(0,2).join(' ')+' ('+fgSchedOf(f,k).start+')').join(', ')}</div>`:''}`}
@@ -1314,7 +1319,7 @@ function vCalc(){
           </div>
           <div class="badges">
             <span class="badge b-dim">смен ${p.shifts||'—'}</span>
-            <span class="badge ${p.late?'b-no':'b-dim'}">опозданий ${p.late}${p.covered?` (было ${p.lateRaw})`:''}</span>
+            <span class="badge ${p.late?'b-no':'b-dim'}">опозданий ${p.late}${p.covered?` (было ${p.lateRaw})`:''}${p.early?` · из них ушёл раньше: ${p.early}`:''}</span>
             ${p.reviews?`<span class="badge b-ok">отзывов ${p.reviews}</span>`:''}
             <span class="badge b-dim">касса → ${p.cashLvl}%</span>
             <span class="badge b-dim">дисциплина → ${p.lateLvl}%</span>
