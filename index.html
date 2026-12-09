@@ -1493,7 +1493,8 @@ function vMore(){
           • Итоговый уровень — меньший из двух. 9% в расчёте не участвует — хозяйка ставит его
             вручную по конкретному официанту, в его карточке на вкладке «Расчёт».
         </div>
-        <div style="margin-top:12px"><button class="btn gh sm" onclick="editCalcCfg()">Настроить пороги</button></div>
+        ${isOwner()?`<div style="margin-top:12px"><button class="btn gh sm" onclick="editCalcCfg()">Настроить пороги</button></div>`
+          :`<div class="mini" style="margin-top:12px">Пороги меняет только хозяйка.</div>`}
       </div>
 
       <h3 class="s">График работы</h3>
@@ -1553,6 +1554,7 @@ const typeName=t=>t==='pct'?'проценты':(t==='bool'?'да / нет':'чи
 function addZone(){const z=prompt('Название зоны:');if(z&&z.trim()&&!DB.zones.includes(z.trim())){DB.zones.push(z.trim());render();}}
 function rmZone(z){if(confirm('Убрать зону «'+z+'»?')){DB.zones=DB.zones.filter(x=>x!==z);render();}}
 function editCalcCfg(){
+  if(!isOwner()){alert('Пороги меняет только хозяйка.');return;}
   const c=DB.calcCfg;
   sheet(`<div class="sh"><div><b>Правила расчёта</b><span>пороги можно менять</span></div>
       <button class="x" onclick="closeSheet()">×</button></div>
@@ -1574,6 +1576,7 @@ function editCalcCfg(){
       9% в расчёте не участвует — хозяйка ставит его вручную по конкретному человеку.</div>`);
 }
 function saveCalcCfg(){
+  if(!isOwner()){closeSheet();return;}
   DB.calcCfg={
     shift8:+document.getElementById('cS8').value||375000,
     shift7:+document.getElementById('cS7').value||275000,
