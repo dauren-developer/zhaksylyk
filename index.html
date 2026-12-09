@@ -1066,6 +1066,7 @@ function vDay(){
     <div class="pad">
       ${dayTotal?`<div class="daytot"><span>${dayPlanLabel()}</span><b class="num">${fmt(dayTotal)}</b></div>`:''}
       <div class="cols">${zoneCards}</div>
+      ${fgArrivalsCard(selDay)}
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
           <b class="ct">Опоздания</b>
@@ -1094,6 +1095,32 @@ function vDay(){
         <div style="margin-top:12px"><button class="btn gh sm" onclick="addNote()">+ Запись (замечание / штраф / аванс / посуда)</button></div>
       </div>
     </div>`;
+}
+/* Кто во сколько пришёл по Face ID (все сотрудники, не только официанты).
+   График — как в Face Guard: отдельная неделя (sched.w[понедельник]) или постоянный. */
+function fgWeekMon(k){const d=new Date(k+'T00:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d);}
+function fgSchedOf(f,k){if(!f||!f.sched)return null;const w=f.sched.w&&f.sched.w[fgWeekMon(k)];
+  const src=w||f.sched;const x=src[(new Date(k+'T00:00:00').getDay()+6)%7];return x&&x.start?x:null;}
+function fgArrivalsCard(i){
+  const k=iso(dayDate(i)),today=iso(new Date());
+  const day=(FG_CACHE.days||{})[k]||{},st=FG_CACHE.staff||[];
+  const nm=id=>{const f=st.find(x=>x.id===id);return f?f.name:'—';};
+  const came=st.filter(f=>day[f.id]&&day[f.id].in).sort((a,b)=>String(day[a.id].in).localeCompare(String(day[b.id].in)));
+  const missing=k>today?[]:st.filter(f=>f.active!==false&&fgSchedOf(f,k)&&!(day[f.id]&&(day[f.id].in||day[f.id].subBy||day[f.id].reason)));
+  const forWho=id=>Object.keys(day).find(x=>x!==id&&day[x]&&day[x].subBy===id);
+  return `<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <b class="ct">Пришли по Face ID${came.length?' · '+came.length:''}</b>
+      <span class="mini">${DAYS[i]}</span></div>
+    ${!FG_CACHE.ts?`<div class="mini" style="padding:10px 0">${FG_CACHE.err?'Face Guard: '+FG_CACHE.err:'Загружается…'}</div>`
+    :k>today?'<div class="mini" style="padding:10px 0">Этот день ещё не наступил</div>'
+    :`${came.length?came.map(f=>{const r=day[f.id],sc=fgSchedOf(f,k),fw=forWho(f.id);
+        return `<div class="rowitem"><div class="main"><b>${f.name}</b>
+          <span>${f.role||''}${sc?' · по графику '+sc.start:' · не в графике'}${fw?' · вместо '+nm(fw):''}${r.subBy?' · вместо него: '+nm(r.subBy):''}</span></div>
+          <span class="badge ${r.late?(r.excused?'b-am':'b-no'):'b-ok'}">${r.in}${r.late?(r.excused?' · уваж.':' · опоздал'):''}</span></div>`;}).join('')
+      :'<div class="mini" style="padding:10px 0">Никто не отметился</div>'}
+    ${missing.length?`<div class="mini" style="margin-top:10px"><b>По графику, но не отметились:</b> ${missing.map(f=>f.name.split(' ').slice(0,2).join(' ')+' ('+fgSchedOf(f,k).start+')').join(', ')}</div>`:''}`}
+  </div>`;
 }
 function editZoneDay(z){
   const w=W(),cur=+(w.zonePlans[selDay]||{})[z]||0;
