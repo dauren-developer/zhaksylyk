@@ -414,7 +414,7 @@ function checkScheduleViolations(w){
       const rec=(FG_CACHE.days[k]||{})[fgId];
       if(rec&&rec.in&&!schedOK(w,s.id,i)){
         if(!w.violations.find(v=>v.staffId===s.id&&v.day===i))
-          w.violations.push({id:'v'+Date.now()+Math.random().toString(36).slice(2,6),day:i,staffId:s.id,ack:false});
+          w.violations.push({id:'v_'+s.id+'_'+i,day:i,staffId:s.id,ack:false});
       }
     }
   });
@@ -713,11 +713,19 @@ function migrateWeekKeys(){
   DB.weekKeyMigrated=true;
   save();
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){storeOK=false;}cloudQueue();}
+/* Рядом с данными хранится BASE — последняя версия, согласованная с облаком. По ней видно, что изменили именно здесь. */
+const BKEY='zh_base_v1';
+let BASE=null;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(DB));
+    if(BASE)localStorage.setItem(BKEY,JSON.stringify({rev:CLOUD.rev,base:BASE}));else localStorage.removeItem(BKEY);
+  }catch(e){storeOK=false;try{localStorage.removeItem(BKEY);}catch(_){}}
+  cloudQueue();}
+function loadBase(){try{const b=JSON.parse(localStorage.getItem(BKEY)||'null');if(b&&b.base&&b.base.weeks)BASE=b.base;}catch(e){BASE=null;}}
 function load(){try{const r=localStorage.getItem(KEY);if(!r)return false;const o=JSON.parse(r);
   if(o&&o.staff&&o.weeks){Object.assign(DB,o);DB.calcCfg=Object.assign(defaultCalcCfg(),DB.calcCfg||{});migrateWeekKeys();return true;}}catch(e){storeOK=false;}return false;}
 function wipe(){if(!isSuper())return;if(!confirm('Удалить все данные с этого устройства? Отменить будет нельзя.'))return;
-  try{localStorage.removeItem(KEY);}catch(e){}location.reload();}
+  try{localStorage.removeItem(KEY);localStorage.removeItem(BKEY);}catch(e){}location.reload();}
 
 /* ================= ОБЛАКО ================= */
 const CLOUD={url:'',key:'',on:false,rev:0,applying:false,timer:null,state:'off',who:'',err:''};
@@ -731,10 +739,10 @@ function cloudLoadCfg(){
     try{localStorage.setItem(CKEY,JSON.stringify({url:CLOUD.url,key:CLOUD.key}));}catch(e){}
   }
 }
-function cloudSaveCfg(u,k){CLOUD.url=u.replace(/\/+$/,'');CLOUD.key=k;CLOUD.on=!!(u&&k);
+function cloudSaveCfg(u,k){BASE=null;CLOUD.url=u.replace(/\/+$/,'');CLOUD.key=k;CLOUD.on=!!(u&&k);
   try{localStorage.setItem(CKEY,JSON.stringify({url:CLOUD.url,key:CLOUD.key}));}catch(e){}}
 function cloudOff(){CLOUD.on=false;CLOUD.state='off';try{localStorage.removeItem(CKEY);}catch(e){}syncBadge();render();}
-function authLoad(){try{Object.assign(AUTH,JSON.parse(localStorage.getItem(AKEY)||'{}'));}catch(e){}roleUpd().then(()=>{try{render();}catch(_){}});}
+function authLoad(){try{Object.assign(AUTH,JSON.parse(localStorage.getItem(AKEY)||'{}'));}catch(e){}roleUpd().then(()=>{try{autoRender();}catch(_){}});}
 /* Роли (только интерфейс): пороги — все, кто вошёл; 9% — хозяйка и владелец; удаление/загрузка данных — только владелец. */
 const OWNER_H=['e4010389fd1ac2e75d68351656d63832f396d5e70cd659d70780339cb4f27b69','226eaa441786b1cefffe28a5569e0206c9cb3a4ecd525cf6057885f96294e33a'];
 let ROLE_H='';
@@ -762,33 +770,92 @@ async function refreshToken(){if(!AUTH.refresh)return false;
     authSave();return true;}catch(e){return false;}}
 async function ensureToken(){if(!AUTH.token)return false;
   if(Date.now()>AUTH.exp-60000)return await refreshToken();return true;}
-async function cloudPull(silent){
-  if(!CLOUD.on)return;
-  if(!await ensureToken()){CLOUD.state='err';syncBadge();return;}
-  try{
-    const r=await fetch(`${CLOUD.url}/rest/v1/state?id=eq.1&select=rev,data`,{headers:H()});
-    if(!r.ok){const b=await r.text();throw new Error(errText(r.status,b));}
-    const a=await r.json();
-    if(!a.length){await cloudPush();return;}
-    if(a[0].rev>CLOUD.rev){CLOUD.applying=true;Object.assign(DB,a[0].data||{});DB.calcCfg=Object.assign(defaultCalcCfg(),DB.calcCfg||{});CLOUD.rev=a[0].rev;
-      migrateWeekKeys();
-      CLOUD.applying=false;CLOUD.state='ok';syncBadge();if(!silent)render();else render();return true;}
-    CLOUD.state='ok';syncBadge();
-  }catch(e){CLOUD.state='err';CLOUD.err=String(e.message||e);syncBadge();}
+/* ---------- Синхронизация без потерь ----------
+   Сначала всегда читаем облако, затем объединяем: что изменили здесь + что изменили на других телефонах.
+   Запись проходит, только если за это время облако никто не поменял (rev совпал), иначе — повтор.
+   Нет изменений — ничего не отправляется. */
+const copy=o=>JSON.parse(JSON.stringify(o));
+const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+function same(a,b){
+  if(a===b)return true;
+  if(Array.isArray(a)&&Array.isArray(b))return a.length===b.length&&a.every((x,i)=>same(x,b[i]));
+  if(isObj(a)&&isObj(b)){const k=Object.keys(a).filter(x=>a[x]!==undefined),m=Object.keys(b).filter(x=>b[x]!==undefined);
+    return k.length===m.length&&k.every(x=>same(a[x],b[x]));}
+  return false;
 }
-async function cloudPush(){
-  if(!CLOUD.on||CLOUD.applying)return;
-  if(!await ensureToken()){CLOUD.state='err';syncBadge();return;}
-  CLOUD.state='sync';syncBadge();
+function merge3(b,m,s){ // b — было, m — здесь, s — в облаке
+  if(same(m,b))return s;
+  if(same(s,b)||same(m,s))return m;
+  if(isObj(m)&&isObj(s)){
+    const B=isObj(b)?b:{},out={};
+    new Set([...Object.keys(s),...Object.keys(m)]).forEach(k=>{
+      const inB=k in B,inM=k in m,inS=k in s;
+      if(inM&&inS)out[k]=merge3(B[k],m[k],s[k]);
+      else if(inM){if(!inB||!same(m[k],B[k]))out[k]=m[k];}
+      else if(!inB)out[k]=s[k];
+    });
+    return out;
+  }
+  if(Array.isArray(m)&&Array.isArray(s)){
+    const B=Array.isArray(b)?b:[];
+    if([...m,...s].some(x=>isObj(x)&&x.id!=null)){
+      const ix=a=>new Map(a.map(x=>[x.id,x])),bi=ix(B),mi=ix(m),si=ix(s),out=[];
+      s.forEach(x=>{if(mi.has(x.id))out.push(merge3(bi.get(x.id),mi.get(x.id),x));else if(!bi.has(x.id))out.push(x);});
+      m.forEach(x=>{if(!si.has(x.id)&&(!bi.has(x.id)||!same(x,bi.get(x.id))))out.push(x);});
+      return out;
+    }
+    const has=(a,x)=>a.some(y=>same(x,y));
+    return [...s.filter(x=>has(m,x)||!has(B,x)),...m.filter(x=>!has(s,x)&&!has(B,x))];
+  }
+  return m;
+}
+function mergeDB(srv){
+  const b=copy(BASE);b.weeks=b.weeks||{};
+  // неделя, которую здесь просто открыли, создаётся пустой — эти нули не должны перекрыть чужие данные
+  Object.keys(DB.weeks).forEach(k=>{if(!b.weeks[k]&&(srv.weeks||{})[k])b.weeks[k]=blankWeek();});
+  return merge3(b,copy(DB),srv);
+}
+let syncP=null,syncAgain=false;
+function cloudSync(){
+  if(syncP){syncAgain=true;return syncP;}
+  syncP=syncNow().finally(()=>{syncP=null;if(syncAgain){syncAgain=false;cloudQueue();}});
+  return syncP;
+}
+const cloudPull=cloudSync,cloudPush=cloudSync;
+async function syncNow(){
+  if(!CLOUD.on)return false;
+  if(!await ensureToken()){CLOUD.state='err';syncBadge();return false;}
+  const url=`${CLOUD.url}/rest/v1/state`;
+  const ask=async(u,o)=>{const r=await fetch(u,Object.assign({headers:H()},o||{}));
+    if(!r.ok)throw new Error(errText(r.status,await r.text()));return r.json();};
   try{
-    const r=await fetch(`${CLOUD.url}/rest/v1/state?on_conflict=id`,{method:'POST',
-      headers:{...H(),Prefer:'resolution=merge-duplicates,return=representation'},
-      body:JSON.stringify({id:1,rev:CLOUD.rev+1,data:DB,who:CLOUD.who||'—',updated_at:new Date().toISOString()})});
-    if(!r.ok){const b=await r.text();throw new Error(errText(r.status,b));}
-    const a=await r.json();if(a&&a[0])CLOUD.rev=a[0].rev;
-    CLOUD.state='ok';
-  }catch(e){CLOUD.state='err';CLOUD.err=String(e.message||e);}
-  syncBadge();
+    for(let n=0;n<5;n++){
+      const a=await ask(`${url}?id=eq.1&select=rev,data`);
+      if(!a.length){ // облако пустое — только создать; существующую запись это не перезапишет
+        const sent=copy(DB);
+        await ask(url,{method:'POST',headers:{...H(),Prefer:'return=representation'},
+          body:JSON.stringify({id:1,rev:1,data:sent,who:CLOUD.who||'—',updated_at:new Date().toISOString()})});
+        BASE=sent;CLOUD.rev=1;break;
+      }
+      const srv=a[0].data||{},next=BASE?mergeDB(srv):copy(srv),changed=!same(next,DB);
+      if(changed){Object.keys(DB).forEach(k=>{if(!(k in next))delete DB[k];});Object.assign(DB,next);
+        DB.staff=DB.staff||[];DB.zones=DB.zones||[];DB.weeks=DB.weeks||{};
+        DB.calcCfg=Object.assign(defaultCalcCfg(),DB.calcCfg||{});}
+      BASE=copy(srv);CLOUD.rev=a[0].rev;
+      if(changed){migrateWeekKeys();autoRender();}
+      if(same(DB,BASE))break;
+      CLOUD.state='sync';syncBadge();
+      const sent=copy(DB);
+      const p=await ask(`${url}?id=eq.1&rev=eq.${a[0].rev}`,{method:'PATCH',headers:{...H(),Prefer:'return=representation'},
+        body:JSON.stringify({rev:a[0].rev+1,data:sent,who:CLOUD.who||'—',updated_at:new Date().toISOString()})});
+      if(p.length){BASE=sent;CLOUD.rev=p[0].rev;break;}
+      if(n===4)throw new Error('База занята, повторю через несколько секунд');
+    }
+    CLOUD.state='ok';CLOUD.err='';
+    try{localStorage.setItem(KEY,JSON.stringify(DB));localStorage.setItem(BKEY,JSON.stringify({rev:CLOUD.rev,base:BASE}));}
+    catch(e){storeOK=false;try{localStorage.removeItem(BKEY);}catch(_){}}
+    syncBadge();return true;
+  }catch(e){CLOUD.state='err';CLOUD.err=String(e.message||e);syncBadge();return false;}
 }
 function errText(code,body){
   if(code===404||/does not exist|relation/i.test(body))
@@ -871,7 +938,7 @@ function fgSyncStaff(){
       s=DB.staff.find(x=>!x.fgId&&fgNormName(x.name)===full)||DB.staff.find(x=>!x.fgId&&fgShortName(x.name)===short);}
     if(s){s.fgId=f.id;
       if(!s.active&&s.autoOff){s.active=true;delete s.autoOff;back.push(s.name);}}
-    else{DB.staff.push({id:'s'+Date.now()+Math.floor(Math.random()*9999),name:f.name,
+    else{DB.staff.push({id:DB.staff.some(x=>x.id==='fg_'+f.id)?'s'+Date.now():'fg_'+f.id,name:f.name,
       short:String(f.name).trim().split(/\s+/)[1]||String(f.name).trim().split(/\s+/)[0],iiko:f.name,active:true,fgId:f.id,auto:true});
       added.push(f.name);}
   });
@@ -914,7 +981,7 @@ async function fgSyncLate(){
     checkScheduleViolations(w);
     save();
   }catch(e){FG_CACHE.err=String(e.message||e);}
-  FG_SYNCING=false;render();
+  FG_SYNCING=false;autoRender();
 }
 let pushT=null;
 function cloudQueue(){if(!CLOUD.on||CLOUD.applying)return;clearTimeout(pushT);pushT=setTimeout(cloudPush,900);}
@@ -1014,7 +1081,11 @@ function drawNav(){document.getElementById('nav').innerHTML=TABS.map(([k,t])=>
   `<button class="${tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg>${T(t)}</button>`).join('');}
 function go(k){tab=k;drawNav();document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
   document.getElementById('p-'+k).classList.add('on');render();window.scrollTo(0,0);}
-function render(){save();
+/* Пока человек вводит что-то на странице, обновление из облака не перерисовывает её — иначе ввод стирается */
+let TYPED=false;
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('.page'))TYPED=true;});
+function autoRender(){if(TYPED){save();return;}render();}
+function render(){TYPED=false;save();
   document.getElementById('langBtn').textContent=LANG==='ru'?'ҚАЗ':'РУС';
   document.getElementById('wkLbl').textContent=wkLabel();
   ({day:vDay,plan:vPlan,calc:vCalc,more:vMore})[tab]();
@@ -1797,7 +1868,7 @@ function closeSheet(){
 function seed(){
   DB.zones=['Зал','Караоке','Терасса','Шатер','Кабинки'];
 }
-if(!load())seed();
+if(load())loadBase();else seed();
 drawNav();render();cloudStart();
 </script>
 </body>
