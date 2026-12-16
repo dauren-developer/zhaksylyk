@@ -691,7 +691,18 @@ const TR={
 "По графику, но не отметились:":"Кестеде бар, бірақ белгі қоймаған:","по графику":"кесте бойынша","не в графике":"кестеде жоқ",
 "вместо него:":"оның орнына:","вместо":"кімнің орнына:","ушёл в":"ерте кетті","— без уваж. причины":"— дәлелсіз",
 "уваж. причина":"дәлелді","уваж.":"дәлелді","Записи":"Жазбалар","+ Запись":"+ Жазба","Нарушения графика":"Кесте бұзылды",
-"Отметился в Face ID в день, когда не стоит в графике":"Кестеде жоқ күні Face ID-де белгі қойды","Понятно":"Түсінікті"
+"Отметился в Face ID в день, когда не стоит в графике":"Кестеде жоқ күні Face ID-де белгі қойды","Понятно":"Түсінікті",
+"Загрузить отчёт бухгалтера":"Бухгалтер есебін жүктеу","кнопка вверху":"жоғарыдағы батырма","официантов: ":"даяшы: ",
+"Опоздания из Face ID":"Face ID кешігулері","9% — по желанию хозяйки":"9% — қожайынның қалауымен","Отчёт в PDF":"PDF есебі",
+"когда всё выше готово":"жоғарыдағының бәрі дайын болғанда","внесено у ":"енгізілді: ","не назначено":"қойылмаған","назначено: ":"қойылды: ",
+"сначала отчёт":"алдымен есеп","нажмите, чтобы обновить":"жаңарту үшін басыңыз","нет связи — нажмите":"байланыс жоқ — басыңыз","обновлено ":"жаңартылды ",
+"Отчёт бухгалтера и Face Guard не сходятся":"Бухгалтер есебі мен Face Guard сәйкес емес","из отчёта не попала в расчёт.":"есептен есептеуге кірмей қалды.",
+"Есть в отчёте, но нет среди официантов. Добавьте в Face Guard с должностью «Официант». Если он уже есть под другим именем — «Ещё» → «Официанты» → ✎ у него → впишите имя как в отчёте.":"Есепте бар, бірақ даяшылар арасында жоқ. Face Guard-қа «Официант» лауазымымен қосыңыз. Басқа атпен бар болса — «Тағы» → «Даяшылар» → оның ✎ → есептегідей атын жазыңыз.",
+"Уволен, но в отчёте за эту неделю есть касса — в расчёт включён. Если ещё работает — добавьте обратно в Face Guard.":"Жұмыстан шыққан, бірақ осы аптаның есебінде кассасы бар — есептеуге қосылды. Әлі істесе — Face Guard-қа қайта қосыңыз.",
+"Работает по Face Guard, но в отчёте его нет. Ушёл — удалите в Face Guard. Работал — в отчёте имя записано иначе: впишите его.":"Face Guard бойынша істейді, бірақ есепте жоқ. Кетсе — Face Guard-тан жойыңыз. Істеген болса — есепте аты басқаша жазылған: соны жазыңыз.",
+"Загружено: ":"Жүктелді: ","Посуда — забрана из файла":"Ыдыс — файлдан алынды","Авансы — забраны из файла":"Аванстар — файлдан алынды","Связано по имени: ":"Аты бойынша байланыстырылды: ",
+"ВНИМАНИЕ, не удалось прочитать и НЕ загружено: ":"НАЗАР АУДАРЫҢЫЗ, оқылмады және ЖҮКТЕЛМЕДІ: ","Нет среди официантов: ":"Даяшылар арасында жоқ: ","Уволены, но включены в расчёт (есть касса): ":"Жұмыстан шыққан, бірақ есептеуге қосылды (кассасы бар): ",
+"Нет в отчёте: ":"Есепте жоқ: ","Подробно — на вкладке «Расчёт».":"Толығы — «Есептеу» бөлімінде."
 };
 const TRL=Object.entries(TR).sort((a,b)=>b[0].length-a[0].length);
 const T=s=>LANG==='kz'?(TR[s]||s):s;
@@ -1385,6 +1396,21 @@ function repTemplate(){ // в точности форма бухгалтера �
 }
 
 /* ================= РАСЧЁТ ================= */
+/* Бухгалтер есебін жүктеу — «Есептеу» бетінің ең басында. Ағымдағы апта әлі бітпеген болса, есеп өткен аптаға жүктеледі. */
+function repTargetWeek(){const now=mondayOf(new Date());if(+curWeek<+now)return curWeek;const d=new Date(now);d.setDate(d.getDate()-7);return d;}
+function repWkTxt(d){const e=new Date(d);e.setDate(e.getDate()+6);const f=x=>String(x.getDate()).padStart(2,'0')+'.'+String(x.getMonth()+1).padStart(2,'0');return f(d)+' – '+f(e);}
+function repUploadCard(){
+  const t=repTargetWeek(),k=iso(t),tw=DB.weeks[k],rev=(tw&&tw.revenue)||{},n=Object.keys(rev).length,kz=LANG==='kz',same=+t===+curWeek;
+  const sum=fmt(Object.values(rev).reduce((a,b)=>a+(+b||0),0));
+  const pick=`<input type="file" accept=".xlsx,.xls" style="display:none" onchange="repUpload(this,'${k}')">`;
+  if(n)return `<div class="note" style="margin-bottom:14px" data-notr>${kz?'✓ '+repWkTxt(t)+' аптасының бухгалтер есебі жүктелген: '+n+' даяшы, касса '+sum:'✓ Отчёт бухгалтера за '+repWkTxt(t)+' загружен: '+n+' официантов, касса '+sum}
+      <div class="rowbtns" style="margin-top:10px">${same?'':`<button class="btn sm" onclick="repShowWeek('${k}')">${kz?'Есептеуді көру':'Посмотреть расчёт'}</button>`}
+      <label class="btn gh sm" style="cursor:pointer">${kz?'Қайта жүктеу':'Загрузить заново'}${pick}</label></div></div>`;
+  return `<label class="btn" style="cursor:pointer;margin-bottom:6px;min-height:58px;font-size:16px" data-notr>${kz?'Бухгалтер есебін жүктеу':'Загрузить отчёт бухгалтера'}${pick}</label>
+    <div class="mini" style="margin-bottom:14px;text-align:center" data-notr>${kz?'Апта: <b>'+repWkTxt(t)+'</b>'+(same?'':' (өткен апта)'):'Неделя: <b>'+repWkTxt(t)+'</b>'+(same?'':' (прошлая)')}</div>`;
+}
+function repShowWeek(k){curWeek=new Date(k+'T00:00:00');render();fgSyncLate();window.scrollTo(0,0);}
+function repUpload(el,k){curWeek=new Date(k+'T00:00:00');render();fgSyncLate();loadIiko(el);}
 function vCalc(){
   head('Расчёт','итог недели');
   const w=W(),r=calc(),cfg=DB.calcCfg;
@@ -1394,8 +1420,8 @@ function vCalc(){
   const lvlsPresent=Object.keys(cnt).map(Number).sort((a,b)=>b-a);
   document.getElementById('p-calc').innerHTML=`
     <div class="pad"><h2 class="t">Расчёт недели</h2>
-      <p class="sub">Уровень — по кассе за смену (или за неделю, если смены не внесены) и по опозданиям.
-        9% ставится вручную по каждому официанту отдельно.</p>
+      <p class="sub">Уровень — по кассе за смену (или за неделю, если смены не внесены) и по опозданиям. 9% ставится вручную по каждому официанту отдельно.</p>
+      ${repUploadCard()}
       ${weekChecklist(w,r)}
       ${repCheckCard(w)}
       <div class="kpis">
@@ -1444,7 +1470,7 @@ function weekChecklist(w,r){
   const firstNoShift=r.rows.find(p=>(w.shiftsManual||{})[p.s.id]==null);
   const nOv=Object.keys(w.overrideLevel||{}).length;
   const steps=[
-    [hasRev,'Загрузить отчёт бухгалтера',hasRev?`${Object.keys(w.revenue).length} официантов`:'вкладка «Ещё»',`go('more')`],
+    [hasRev,'Загрузить отчёт бухгалтера',hasRev?`официантов: ${Object.keys(w.revenue).length}`:'кнопка вверху',`window.scrollTo(0,0)`],
     [n&&withShifts===n,'Смены, посуда, авансы',n?`внесено у ${withShifts} из ${n}`:'сначала отчёт',firstNoShift?`openWeekly('${firstNoShift.s.id}')`:''],
     [!!FG_CACHE.ts&&!FG_CACHE.err,'Опоздания из Face ID',FG_CACHE.err?'нет связи — нажмите':FG_CACHE.ts?'обновлено '+new Date(FG_CACHE.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'нажмите, чтобы обновить',`fgSyncLate()`],
     [nOv>0,'9% — по желанию хозяйки',nOv?`назначено: ${nOv}`:'не назначено',''],
@@ -1853,7 +1879,7 @@ function loadIiko(el){
     }
     render();
     const c=repCheck(W());
-    alert('Загружено: '+Object.keys(rev).length+' официантов, касса '+fmt(Object.values(rev).reduce((a,b)=>a+b,0))
+    (LANG==='kz'?m=>alert(swap(m)):alert)('Загружено: '+Object.keys(rev).length+' официантов, касса '+fmt(Object.values(rev).reduce((a,b)=>a+b,0))
       +(colPosuda>=0?'\nПосуда — забрана из файла':'')
       +(colAvans>=0?'\nАвансы — забраны из файла':'')
       +(linkedN?'\nСвязано по имени: '+linkedN:'')
@@ -1911,7 +1937,7 @@ function seed(){
 if(load())loadBase();else seed();
 drawNav();render();cloudStart();
 /* Автообновление: вышла новая версия — страница сама перезагрузится, но только когда никто ничего не вводит и всё отправлено */
-const APP_VER='2026-12-13.4';
+const APP_VER='2026-12-16.1';
 async function checkVer(){
   try{
     if(document.hidden||TYPED||document.getElementById('ov').classList.contains('on')||!allSent()) return;
