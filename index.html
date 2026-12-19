@@ -235,6 +235,14 @@ option{background:#16223A;color:var(--ink)}
 .sheet h3.s:first-of-type{margin-top:0}
 
 .cols{display:grid;gap:12px;margin-bottom:12px}
+.ptn small{display:block;font-size:12.5px;color:var(--muted);font-weight:400;margin-top:2px}
+.scl .scrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.scb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:14px;border:2px solid var(--line2);background:var(--soft);color:var(--ink);font-size:17px;font-weight:600}
+.scb .ic{font-size:22px}.scb.on{border-color:#E6C36A;background:rgba(230,195,106,.16)}.scb:disabled{opacity:.75}
+.sct div{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:15.5px}.sct b{margin-left:auto;white-space:nowrap}.sct span:not(.lvl){flex:1}
+.why{margin-top:10px;font-size:14px;line-height:1.7}.why b{font-weight:600}
+.f.big input{font-size:22px;padding:14px}.f.big span{font-size:15px}
+.scx{margin:0 0 14px}.scx summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 .ptr{display:grid;grid-template-columns:1fr auto minmax(96px,auto);align-items:center;gap:10px;width:100%;padding:11px 2px;border-bottom:1px solid var(--line2);text-align:left;font-size:15px;color:var(--ink)}
 .ptr .ptn{font-weight:600;line-height:1.25}
 .ptr b{text-align:right;font-size:16px}
@@ -278,8 +286,11 @@ option{background:#16223A;color:var(--ink)}
 
 #printArea{display:none}
 @media print{
-  @page{size:A4;margin:12mm}
-  body{background:#fff!important;padding:0!important;font-size:11pt}
+  @page{size:A4 landscape;margin:10mm}
+  html,body{background:#fff!important;color:#000!important;padding:0!important;font-size:11pt}
+  body::before,body::after{display:none!important}
+  #printArea,#printArea *{color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printArea .pr-h span,#printArea .pr-f,#printArea .pr-sign div{color:#333!important}
   header,nav,main,.ov{display:none!important}
   #printArea{display:block!important}
   .pr-h{border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:14px}
@@ -292,7 +303,7 @@ option{background:#16223A;color:var(--ink)}
   table.pr{width:100%;border-collapse:collapse;font-size:9pt}
   table.pr th{background:#eee;border:1px solid #999;padding:6px 7px;text-align:left;font-size:8pt;text-transform:uppercase}
   table.pr td{border:1px solid #bbb;padding:6px 7px;white-space:nowrap}
-  table.pr td:first-child{white-space:normal}
+  table.pr td:nth-child(2){white-space:normal}
   table.pr td.n,table.pr th.n{text-align:right}
   table.pr tfoot td{background:#eee;font-weight:800}
   .pr-f{margin-top:16px;font-size:8.5pt;color:#555;border-top:1px solid #999;padding-top:8px}
@@ -720,7 +731,34 @@ const TR={
 "ВНИМАНИЕ, не удалось прочитать и НЕ загружено: ":"НАЗАР АУДАРЫҢЫЗ, оқылмады және ЖҮКТЕЛМЕДІ: ","Нет среди официантов: ":"Даяшылар арасында жоқ: ","Уволены, но включены в расчёт (есть касса): ":"Жұмыстан шыққан, бірақ есептеуге қосылды (кассасы бар): ",
 "Нет в отчёте: ":"Есепте жоқ: ","Кому сколько платить":"Кімге қанша төлеу","каждые ":"әр ","отзывов гасят 1 опоздание":"пікір 1 кешігуді жояды","Итого к выплате":"Барлығы төленеді",
 "Показана прошлая неделя — текущая ещё не закончилась.":"Өткен апта көрсетілген — осы апта әлі біткен жоқ.",
-"Нажмите на имя — почему такой процент, смены, опоздания, 9%.":"Атын басыңыз — неге осы пайыз, ауысым, кешігу, 9%.","Без кассы в отчёте: ":"Есепте кассасы жоқ: ","Подробно — на вкладке «Расчёт».":"Толығы — «Есептеу» бөлімінде."
+"Нажмите на имя — почему такой процент, смены, опоздания, 9%.":"Атын басыңыз — неге осы пайыз, ауысым, кешігу, 9%.","Без кассы в отчёте: ":"Есепте кассасы жоқ: ","Подробно — на вкладке «Расчёт».":"Толығы — «Есептеу» бөлімінде.",
+"Нет связи с Face ID.":"Face ID-мен байланыс жоқ.","Смены и опоздания сейчас не учтены. Сообщите Даурену.":"Ауысым мен кешігу қазір есептелмеді. Дауренге хабарлаңыз.",
+"Смены и опоздания — из Face ID":"Ауысым мен кешігу — Face ID-ден","Шкала процентов":"Пайыз шкаласы","Летняя":"Жазғы","Зимняя":"Қысқы",
+"касса за смену от":"ауысымдағы касса кемінде","если меньше":"одан аз болса","Опоздания:":"Кешігу:","— не больше 7%,":"— 7%-дан аспайды,","и больше — 6%.":"және одан көп — 6%.",
+"Зимние цифры ещё не вписаны — сейчас они как летние. Нажмите «Изменить цифры».":"Қысқы сандар әлі жазылмаған — қазір жазғымен бірдей. «Сандарды өзгерту» батырмасын басыңыз.",
+"Изменить цифры":"Сандарды өзгерту","Шкалу меняет хозяйка.":"Шкаланы өзгертуге рұқсат жоқ.","Зимняя шкала":"Қысқы шкала","Летняя шкала":"Жазғы шкала",
+"впишите суммы и нажмите «Сохранить»":"сомаларды жазып, «Сақтау» басыңыз","8% — если касса за смену от, ₸":"8% — ауысымдағы касса кемінде, ₸","7% — если касса за смену от, ₸":"7% — ауысымдағы касса кемінде, ₸",
+"Меньше — 6%.":"Одан аз — 6%.","Если смены неизвестны (по кассе за неделю)":"Ауысым белгісіз болса (апталық касса бойынша)",
+"8% — касса за неделю от, ₸":"8% — апталық касса кемінде, ₸","7% — касса за неделю от, ₸":"7% — апталық касса кемінде, ₸",
+"Новые цифры действуют с этой недели. Прошлые недели не меняются.":"Жаңа сандар осы аптадан бастап қолданылады. Өткен апталар өзгермейді.",
+"Сумма для 8% должна быть больше, чем для 7%.":"8%-дың сомасы 7%-дікінен көп болуы керек.","Подробно по каждому":"Әрқайсысы бойынша толық",
+"Нет в Face ID — смены и опоздания не учтены.":"Face ID-де жоқ — ауысым мен кешігу есептелмеді.","поставлено вручную":"қолмен қойылды",
+"смены неизвестны, касса за неделю":"ауысым белгісіз, апталық касса","касса за смену":"ауысымдағы касса","(было":"(болған",", отзывы сняли":", пікірлер алып тастады",
+"не больше 7%":"ең көбі 7%","не больше 6%":"ең көбі 6%","не мешают":"кедергі емес","Получается":"Нәтижесінде","— из-за опозданий":"— кешігуге байланысты","нет в Face ID":"Face ID-де жоқ",
+"Нажмите на имя — почему такой процент.":"Атын басыңыз — неге осы пайыз.","Итого":"Барлығы",
+"Ведомость оплаты официантов":"Даяшылардың жалақы ведомосы","шкала летняя":"жазғы шкала","шкала зимняя":"қысқы шкала","Ведомость":"Ведомость",
+"Смен":"Ауысым","Опозданий":"Кешігу","Начислено":"Есептелді","Посуда":"Ыдыс","Аванс":"Аванс","Штраф":"Айыппұл","(вручную)":"(қолмен)",
+"нет в Face ID — смены и опоздания не учтены":"Face ID-де жоқ — ауысым мен кешігу есептелмеді",
+"Кафе «Жаксылык» — ведомость оплаты официантов":"«Жақсылық» кафесі — даяшылардың жалақы ведомосы","Неделя ":"Апта "," · шкала зимняя":" · қысқы шкала"," · шкала летняя":" · жазғы шкала",
+" · сформирована ":" · жасалды ","** Процент поставлен вручную":"** Пайыз қолмен қойылды",
+"Процент: касса за смену по шкале — и не выше, чем позволяют опоздания.":"Пайыз: шкала бойынша ауысымдағы касса — бірақ кешігу рұқсат еткеннен жоғары емес.",
+"* — нет в Face ID: смены и опоздания не учтены. ":"* — Face ID-де жоқ: ауысым мен кешігу есептелмеді. ",
+"К выплате = начислено − посуда − аванс − штраф.":"Төленетіні = есептелді − ыдыс − аванс − айыппұл.","Подпись хозяйки":"Басшының қолы","Подпись администратора":"Әкімшінің қолы","долг ":"қарыз ",
+"Все вошли в расчёт.":"Барлығы есептеуге кірді.","Нет в Face ID (опоздания не учтены): ":"Face ID-де жоқ (кешігу есептелмеді): ",
+"• Суммы для 8% и 7% — на вкладке «Расчёт», блок «Шкала процентов» (летняя и зимняя).":"• 8% пен 7% сомалары — «Есептеу» бөлімінде, «Пайыз шкаласы» (жазғы және қысқы).",
+"Опоздания и отзывы":"Кешігу мен пікірлер","Меняет только хозяйка.":"Өзгертуге рұқсат жоқ.",
+"Суммы для 8% и 7% меняются на вкладке «Расчёт» → «Шкала процентов».":"8% пен 7% сомалары «Есептеу» → «Пайыз шкаласы» бөлімінде өзгертіледі.",
+"посуда −":"ыдыс −","аванс −":"аванс −","штраф −":"айыппұл −","причина 9%:":"9% себебі:"
 };
 const TRL=Object.entries(TR).sort((a,b)=>b[0].length-a[0].length);
 const T=s=>LANG==='kz'?(TR[s]||s):s;
@@ -932,16 +970,25 @@ async function fgToken(grant,body){
 async function fgSignIn(){
   let rt='';try{rt=localStorage.getItem(FG_RKEY)||'';}catch(e){}
   if(rt){const x=await fgToken('refresh_token',{refresh_token:rt});if(!x.err)return;}
-  if(FG_ASKED)throw new Error('Face Guard: нужен вход (обновите страницу)');
-  FG_ASKED=true;
-  const pass=prompt('Пароль Face Guard ('+FG_EMAIL+') — нужен один раз на этом устройстве, чтобы подтягивать опоздания:');
-  if(!pass)throw new Error('Face Guard: вход не выполнен');
-  const x=await fgToken('password',{email:FG_EMAIL,password:pass});
-  if(x.err)throw new Error(x.err);
+  throw new Error('Face Guard байланысы бапталмаған');
 }
 async function fgEnsureToken(){if(!FG_AUTH.token||Date.now()>FG_AUTH.exp-60000)await fgSignIn();}
+/* Face Guard без паролей на телефонах: ключ лежит в общей базе расчёта (её видят только вошедшие),
+   Face Guard по нему отдаёт сотрудников (без фото и лиц) и отметки за нужные дни. Кэш — для всех недель в этом окне. */
+async function fgFeed(){
+  const t=mondayOf(new Date()),a=new Date(Math.min(+t-70*864e5,+curWeek-7*864e5)),b=new Date(Math.max(+t,+curWeek)+14*864e5); // 10 недель назад — хватает для любой недели расчёта
+  const r=await fetch(`${FG_URL}/rest/v1/rpc/fg_salary_feed`,{method:'POST',
+    headers:{apikey:FG_KEY,Authorization:'Bearer '+FG_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({p_key:DB.fgKey,p_from:iso(a),p_to:iso(b)})});
+  if(!r.ok)throw new Error('Face Guard байланысы жоқ ('+r.status+')');
+  const d=await r.json()||{};
+  FG_CACHE={staff:d.staff||[],days:d.days||{},ts:Date.now(),err:''};
+}
 async function fgPull(force){
   if(!force&&FG_CACHE.ts&&Date.now()-FG_CACHE.ts<120000)return FG_CACHE;
+  if(DB.fgKey){try{await fgFeed();}catch(e){FG_CACHE.err=String(e.message||e);}return FG_CACHE;}
+  let rt='';try{rt=localStorage.getItem(FG_RKEY)||'';}catch(e){}
+  if(!rt){FG_CACHE.err='Face Guard байланысы бапталмаған';return FG_CACHE;}
   try{
     await fgEnsureToken();
     const r=await fetch(`${FG_URL}/rest/v1/faceguard_state?id=eq.1&select=data`,
@@ -974,16 +1021,19 @@ function fgSyncStaff(){
   fgW.forEach(f=>{
     let s=DB.staff.find(x=>x.fgId===f.id);
     if(!s){const full=fgNormName(f.name),short=fgShortName(f.name);
-      s=DB.staff.find(x=>!x.fgId&&fgNormName(x.name)===full)||DB.staff.find(x=>!x.fgId&&fgShortName(x.name)===short);}
+      // сначала запись, где и имя, и имя для отчёта — этого человека (бывают старые записи с чужим именем в отчёте)
+      const own=x=>!x.iiko||fgNormName(x.iiko)===fgNormName(x.name);
+      s=DB.staff.find(x=>!x.fgId&&own(x)&&fgNormName(x.name)===full)||DB.staff.find(x=>!x.fgId&&own(x)&&fgShortName(x.name)===short);}
     if(s){s.fgId=f.id;
-      if(!s.active&&s.autoOff){s.active=true;delete s.autoOff;back.push(s.name);}}
+      if(!s.active){s.active=true;delete s.autoOff;back.push(s.name);}}
     else{DB.staff.push({id:DB.staff.some(x=>x.id==='fg_'+f.id)?'s'+Date.now():'fg_'+f.id,name:f.name,
       short:String(f.name).trim().split(/\s+/)[1]||String(f.name).trim().split(/\s+/)[0],iiko:f.name,active:true,fgId:f.id,auto:true});
       added.push(f.name);}
   });
   DB.staff.forEach(s=>{
-    if(!s.fgId||!s.active)return;
-    if(!fgW.some(f=>f.id===s.fgId)){s.active=false;s.autoOff=true;off.push(s.name);}
+    if(!s.active)return;
+    // официантов ведёт Face Guard: кого там нет (или он не официант) — здесь не в списке, история остаётся
+    if(!s.fgId||!fgW.some(f=>f.id===s.fgId)){s.active=false;s.autoOff=true;off.push(s.name);}
   });
   if(added.length||off.length||back.length){
     DB.fgStaffLog={t:Date.now(),added,off,back};save();
@@ -1000,10 +1050,11 @@ async function fgSyncLate(){
     DB.staff.forEach(s=>{
       const fgId=fgIdOf(s);
       if(!fgId)return;
-      const map={},early={};
+      const map={},early={};let came=0;
       for(let i=0;i<7;i++){
         const k=iso(dayDate(i));
         const rec=(FG_CACHE.days[k]||{})[fgId];
+        if(rec&&rec.in)came++; // смена = день, когда он отметился по Face ID
         // ушёл раньше без уважительной причины — считается как одно опоздание
         if(rec&&rec.early&&!rec.earlyExcused)early[i]=rec.early;
         if(rec&&rec.late){
@@ -1014,6 +1065,8 @@ async function fgSyncLate(){
         }
       }
       w.lateDays[s.id]=map;
+      if(!w.fgShifts)w.fgShifts={};
+      if(came)w.fgShifts[s.id]=came;else delete w.fgShifts[s.id];
       if(!w.earlyDays)w.earlyDays={};
       w.earlyDays[s.id]=early;
     });
@@ -1080,16 +1133,42 @@ function logout(){
      2) потолок по опозданиям: cfg.late6 и больше — 6%, cfg.late7 — 7%, меньше — можно 8%.
    9% автоматически не выдаётся — хозяйка ставит его вручную (overrideLevel). */
 /* Кто входит в расчёт недели: работающие + уволенные, у которых в отчёте этой недели есть касса (деньги они заработали) */
+/* Чья касса в отчёте бухгалтера: точное имя → похожее имя (казахские буквы, одна буква разницы).
+   Кого не нашли — всё равно в расчёте отдельной строкой: касса никогда не теряется. */
+function revOwners(w){
+  const m={};
+  Object.keys(w.revenue||{}).forEach(nm=>{
+    const s=DB.staff.find(x=>x.active&&(x.iiko||x.name)===nm)||repMatch(nm)||DB.staff.find(x=>(x.iiko||x.name)===nm);
+    m[nm]=s||{id:'r_'+nm,name:nm,iiko:nm,active:false,noFg:true};
+  });
+  return m;
+}
 function payStaff(w){
-  const act=DB.staff.filter(s=>s.active),used=new Set(act.map(s=>s.iiko||s.name)),rev=w.revenue||{};
-  return act.concat(DB.staff.filter(s=>{const k=s.iiko||s.name;if(s.active||used.has(k)||!(+rev[k]>0))return false;used.add(k);return true;}));
+  const own=revOwners(w),fact={},list=DB.staff.filter(s=>s.active);
+  Object.entries(own).forEach(([nm,s])=>{fact[s.id]=(fact[s.id]||0)+(+w.revenue[nm]||0);if(!list.includes(s))list.push(s);});
+  return {list,fact};
+}
+/* Шкала: летняя и зимняя. Неделя помнит свою; смена шкалы и правка цифр не трогают прошлые недели. */
+const SCALE_KEYS=['shift8','shift7','week8','week7'];
+function scalesInit(){
+  if(!DB.scales){const c=DB.calcCfg||defaultCalcCfg(),p={};SCALE_KEYS.forEach(k=>p[k]=c[k]);DB.scales={summer:{...p},winter:{...p}};}
+}
+function weekScaleKey(k,w){
+  if(w&&w.scale)return w.scale;
+  const n=DB.scaleNow;return n&&k>=n.from?n.k:'summer';
+}
+function weekCfg(k,w){
+  scalesInit();
+  return Object.assign({},defaultCalcCfg(),DB.calcCfg||{},DB.scales[weekScaleKey(k,w)]||{},(w&&w.scaleVals)||{});
 }
 function calc(){
-  const w=W(),cfg=DB.calcCfg||defaultCalcCfg();
-  const out={rows:[],fund:0,factTotal:0};
-  payStaff(w).forEach(s=>{
-    const fact=+(w.revenue[s.iiko||s.name]||0);
-    const shifts=+((w.shiftsManual||{})[s.id])||0;
+  const w=W(),cfg=weekCfg(iso(curWeek),w);
+  const out={rows:[],fund:0,factTotal:0,scale:weekScaleKey(iso(curWeek),w)};
+  const ps=payStaff(w);
+  ps.list.forEach(s=>{
+    const fact=+(ps.fact[s.id]||0);
+    const man=(w.shiftsManual||{})[s.id];
+    const shifts=(man!=null&&man!=='')?(+man||0):(+((w.fgShifts||{})[s.id])||0);
     const lateDayMap=(w.lateDays||{})[s.id];
     const excusedMap=(w.lateExcused||{})[s.id]||{};
     const early=Object.keys(((w.earlyDays||{})[s.id])||{}).length;
@@ -1131,8 +1210,10 @@ const IC={
 const TABS=[['day','Сегодня'],['plan','План'],['calc','Расчёт'],['more','Ещё']];
 function drawNav(){document.getElementById('nav').innerHTML=TABS.map(([k,t])=>
   `<button class="${tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg>${T(t)}</button>`).join('');}
-function go(k){calcWeekAuto(k);tab=k;drawNav();document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
-  document.getElementById('p-'+k).classList.add('on');render();window.scrollTo(0,0);}
+function go(k){const was=iso(curWeek);calcWeekAuto(k);tab=k;drawNav();document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('p-'+k).classList.add('on');render();window.scrollTo(0,0);
+  if(was!==iso(curWeek))fgSyncLate(); // открылась другая неделя — подтянуть её смены и опоздания из Face ID
+}
 /* Пока человек вводит что-то на странице, обновление из облака не перерисовывает её — иначе ввод стирается */
 let TYPED=false;
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('.page'))TYPED=true;});
@@ -1369,8 +1450,10 @@ function lev1(a,b){ // расстояние не больше 1 буквы
 }
 function near2(x,y){ // фамилия и имя совпадают с точностью до одной буквы в каждом (слова длиннее 3 букв)
   const a=norm(x).split(' ').filter(Boolean).slice(0,2),b=norm(y).split(' ').filter(Boolean).slice(0,2);
-  if(a.length<2||b.length<2||a.concat(b).some(t=>t.length<4))return false;
-  return (lev1(a[0],b[0])&&lev1(a[1],b[1]))||(lev1(a[0],b[1])&&lev1(a[1],b[0]));
+  if(a.length<2||b.length<2)return false;
+  // короткие слова («Али») — только точно, длинные — с точностью до одной буквы («Кажамурат» = «Қожамұрат»)
+  const ok=(p,q)=>p.length<4||q.length<4?p===q:lev1(p,q);
+  return (ok(a[0],b[0])&&ok(a[1],b[1]))||(ok(a[0],b[1])&&ok(a[1],b[0]));
 }
 function repMatch(nm){
   const k=nameKey(nm),k2=name2Key(nm);
@@ -1383,12 +1466,10 @@ function repMatch(nm){
 /* Сверка отчёта бухгалтера со списком официантов (а он — из Face Guard) */
 function repCheck(w){
   const names=Object.keys(w.revenue||{});if(!names.length)return null;
-  const linked=new Set(),notIn=[],inactive=[];
-  const pay=payStaff(w);
-  names.forEach(nm=>{const p=pay.find(x=>(x.iiko||x.name)===nm),s=p||repMatch(nm);
-    if(!s||(!s.active&&!p))notIn.push(nm);else if(!s.active)inactive.push({nm,s});else linked.add(s.id);});
+  const linked=new Set(),notIn=[],inactive=[],own=revOwners(w);
+  names.forEach(nm=>{const s=own[nm];if(s.noFg)notIn.push(nm);else if(!s.active)inactive.push({nm,s});else linked.add(s.id);});
   const noRep=DB.staff.filter(s=>s.active&&!linked.has(s.id));
-  return {notIn,inactive,noRep,lost:notIn.reduce((a,n)=>a+(+w.revenue[n]||0),0)};
+  return {notIn,inactive,noRep,lost:0};
 }
 function repCheckCard(w){
   const c=repCheck(w);if(!c||(!c.notIn.length&&!c.inactive.length&&!c.noRep.length))return '';
@@ -1431,69 +1512,132 @@ function repShowWeek(k){curWeek=new Date(k+'T00:00:00');render();fgSyncLate();wi
 function repUpload(el,k){const now=mondayOf(new Date());if(!calcAuto&&+curWeek===+now&&k!==iso(now))calcAuto=curWeek;curWeek=new Date(k+'T00:00:00');render();fgSyncLate();loadIiko(el);}
 function vCalc(){
   head('Расчёт','итог недели');
-  const w=W(),r=calc(),cfg=DB.calcCfg;
-  const miss=[];
-  if(!Object.keys(w.revenue).length)miss.push(['Отчёт за неделю не загружен','more']);
-  const cnt={};r.rows.forEach(x=>cnt[x.lvl]=(cnt[x.lvl]||0)+1);
-  const lvlsPresent=Object.keys(cnt).map(Number).sort((a,b)=>b-a);
+  const w=W(),r=calc();
   document.getElementById('p-calc').innerHTML=`
     <div class="pad"><h2 class="t">Расчёт недели</h2>
-      <p class="sub">Уровень — по кассе за смену (или за неделю, если смены не внесены) и по опозданиям. 9% ставится вручную по каждому официанту отдельно.</p>
       ${repUploadCard()}
+      ${fgStatusLine()}
       ${payTable(r)}
-      ${weekChecklist(w,r)}
-      ${repCheckCard(w)}
-      <div class="kpis">
-        <div class="kpi"><small>Касса недели</small><b>${fmtS(r.factTotal)}</b></div>
-        <div class="kpi"><small>К выплате</small><b>${fmtS(r.fund)}</b>
-          <div class="d dim">${r.factTotal?(r.fund/r.factTotal*100).toFixed(2)+'% от кассы':''}</div></div>
-      </div>
-      ${lvlsPresent.length?`<div class="lvldist">${lvlsPresent.map(l=>`<div class="ld"><span class="lvl l${l}">${l}%</span><b class="num">${cnt[l]}</b></div>`).join('')}</div>`:''}
-      ${r.rows.length?`<div class="cols">`+r.rows.map(p=>`
+      ${Object.keys(w.revenue||{}).length?scaleCard(r):''}
+      ${r.rows.some(p=>p.fact>0)?`<h3 class="s">Подробно по каждому</h3><div class="cols">`+r.rows.filter(p=>p.fact>0||p.pay>0).sort((a,b)=>b.pay-a.pay).map(p=>`
         <div class="card pc${p.lvl===9?' gold':''}" id="pc-${p.s.id}">
           <div class="pc-h">
-            <b>${p.s.name}${p.s.active?'':' (уволен)'}</b><span class="lvl l${p.lvl}">${p.lvl}%</span></div>
+            <b>${p.s.name}</b><span class="lvl l${p.lvl}">${p.lvl}%</span></div>
           <div class="pay num">${fmt(p.pay)}</div>
           ${p.debt?`<div class="note warn" style="margin:6px 0 0">Вычеты больше заработка — к выплате 0. Долг официанта: <b>${fmt(p.debt)}</b></div>`:''}
-          <div class="pc-m">
-            <span class="mini">Касса ${fmtS(p.fact)}</span>
-            <span class="mini">${p.mode==='shift'?`За смену ${fmtS(p.avg)}`:'без смен — по неделе'}</span>
-          </div>
-          <div class="badges">
-            <span class="badge b-dim">смен ${p.shifts||'—'}</span>
-            <span class="badge ${p.late?'b-no':'b-dim'}">опозданий ${p.late}${p.covered?` (было ${p.lateRaw})`:''}${p.early?` · из них ушёл раньше: ${p.early}`:''}</span>
-            ${p.reviews?`<span class="badge b-ok">отзывов ${p.reviews}</span>`:''}
-            <span class="badge b-dim">касса → ${p.cashLvl}%</span>
-            <span class="badge b-dim">дисциплина → ${p.lateLvl}%</span>
-            ${p.hasOverride?`<span class="badge b-ok">вручную ${p.lvl}%</span>`:''}
-            ${p.fine?`<span class="badge b-no">штраф −${fmtS(p.fine)}</span>`:''}
-          </div>
-          ${(p.posuda||p.avans)?`<div class="mini" style="margin-top:9px">
-            ${p.posuda?`посуда −${fmtS(p.posuda)}`:''}${p.posuda&&p.avans?' · ':''}${p.avans?`аванс −${fmtS(p.avans)}`:''}</div>`:''}
-          ${p.reason?`<div class="mini" style="margin-top:6px">причина 9%: ${p.reason}</div>`:''}
+          ${p.s.noFg?`<div class="note warn" style="margin:8px 0 0">Нет в Face ID — смены и опоздания не учтены.</div>`:''}
+          <div class="why">${whyLines(p).map(x=>`<div>${x}</div>`).join('')}</div>
+          ${(p.posuda||p.avans||p.fine)?`<div class="mini" style="margin-top:9px">
+            ${p.posuda?`<span>посуда −${fmt(p.posuda)}</span> `:''}${p.avans?`<span>аванс −${fmt(p.avans)}</span> `:''}${p.fine?`<span>штраф −${fmt(p.fine)}</span>`:''}</div>`:''}
+          ${p.reason?`<div class="mini" style="margin-top:6px"><span>причина 9%:</span> ${p.reason}</div>`:''}
           ${p.notes.length?`<div style="margin-top:9px">${p.notes.map(n=>
             `<div class="mini">• ${DAYS[n.day]}: ${noteTypeLabel(n.type)}${n.text?' — '+n.text:''}${+n.amount?` — ${fmtS(n.amount)}`:''}</div>`).join('')}</div>`:''}
-          <div class="pc-f">
+          ${p.s.noFg?'':`<div class="pc-f">
             <button class="btn gh sm" onclick="openWeekly('${p.s.id}')">Смены, опоздания, 9%</button>
-          </div>
-        </div>`).join('')+`</div>`:'<div class="card"><div class="empty"><b>Нет данных</b>Загрузите отчёт за неделю.</div></div>'}
-      ${r.rows.length?`<div class="rowbtns">
+          </div>`}
+        </div>`).join('')+`</div>`:''}
+      ${r.rows.some(p=>p.fact>0)?`<div class="rowbtns">
         <button class="btn" onclick="printPdf()">Отчёт в PDF</button>
         <button class="btn gh" onclick="exportXls()">Excel</button></div>`:''}
     </div>`;
 }
-/* Кому сколько платить — первое, что видит хозяйка: имя · процент · сумма. Нажатие — карточка официанта ниже. */
+/* Почему такой процент — простыми словами, по строке на причину */
+function whyLines(p){
+  const L=[];
+  if(p.hasOverride){L.push(`<b>${p.lvl}%</b> <span>поставлено вручную</span>`);return L;}
+  if(p.mode==='shift')L.push(`<span>смен</span> <b>${p.shifts}</b> · <span>касса за смену</span> <b>${fmt(p.avg)}</b> → <b>${p.cashLvl}%</b>`);
+  else L.push(`<span>смены неизвестны, касса за неделю</span> <b>${fmt(p.fact)}</b> → <b>${p.cashLvl}%</b>`);
+  if(!p.s.noFg)L.push(`<span>опозданий</span> <b>${p.late}</b>${p.covered?` <span>(было</span> ${p.lateRaw}<span>, отзывы сняли</span> ${p.covered})`:''} → ${p.lateLvl<8?`<b>не больше ${p.lateLvl}%</b>`:`<span>не мешают</span>`}`);
+  if(p.lateLvl<p.cashLvl)L.push(`<span>Получается</span> <b>${p.lvl}%</b> <span>— из-за опозданий</span>`);
+  return L;
+}
+function fgStatusLine(){
+  if(FG_CACHE.err)return `<div class="note warn" style="margin:0 0 14px"><b>Нет связи с Face ID.</b> <span>Смены и опоздания сейчас не учтены. Сообщите Даурену.</span></div>`;
+  if(FG_CACHE.ts)return `<div class="mini" style="margin:-4px 0 14px">✓ <span>Смены и опоздания — из Face ID</span></div>`;
+  return '';
+}
+/* Шкала процентов: летняя / зимняя. Хозяйка переключает одной кнопкой и сама меняет цифры. */
+function scaleCard(r){
+  scalesInit();
+  const k=r.scale,own=isOwner(),cfg=weekCfg(iso(curWeek),W()),sc=cfg;
+  const same=SCALE_KEYS.every(x=>+DB.scales.winter[x]===+DB.scales.summer[x]);
+  const b=(key,ic,t)=>`<button class="scb${k===key?' on':''}" ${own?`onclick="setScale('${key}')"`:'disabled'}><span class="ic">${ic}</span><span>${t}</span></button>`;
+  return `<div class="card scl">
+    <h3 class="s" style="margin-top:0">Шкала процентов</h3>
+    <div class="scrow">${b('summer','☀️','Летняя')}${b('winter','❄️','Зимняя')}</div>
+    <div class="sct">
+      <div><span class="lvl l8">8%</span><span>касса за смену от</span> <b>${fmt(sc.shift8)}</b></div>
+      <div><span class="lvl l7">7%</span><span>касса за смену от</span> <b>${fmt(sc.shift7)}</b></div>
+      <div><span class="lvl l6">6%</span><span>если меньше</span></div>
+    </div>
+    <div class="mini" style="margin-top:8px"><span>Опоздания:</span> ${cfg.late7} <span>— не больше 7%,</span> ${cfg.late6} <span>и больше — 6%.</span></div>
+    ${k==='winter'&&same?`<div class="note warn" style="margin-top:10px">Зимние цифры ещё не вписаны — сейчас они как летние. Нажмите «Изменить цифры».</div>`:''}
+    ${own?`<button class="btn gh" style="margin-top:12px" onclick="editScale('${k}')">Изменить цифры</button>`:`<div class="mini" style="margin-top:10px">Шкалу меняет хозяйка.</div>`}
+  </div>`;
+}
+/* прошлые недели запоминают свою шкалу и цифры — переключение и правка их не меняют */
+function freezePast(before,onlyKey,late){
+  scalesInit();const c=DB.calcCfg||defaultCalcCfg();
+  Object.keys(DB.weeks).forEach(k=>{
+    if(k>=before)return;const w=DB.weeks[k];if(!w||!Object.keys(w.revenue||{}).length)return;
+    const sk=weekScaleKey(k,w);
+    if(!w.scale)w.scale=sk;
+    const v=w.scaleVals||{};
+    if((!onlyKey||sk===onlyKey)&&v.shift8==null)SCALE_KEYS.forEach(x=>v[x]=DB.scales[sk][x]);
+    if(late&&v.late7==null){v.late7=c.late7;v.late6=c.late6;v.reviewsPerLate=c.reviewsPerLate||10;}
+    if(Object.keys(v).length)w.scaleVals=v;
+  });
+}
+function setScale(key){
+  if(!isOwner())return;
+  const k=iso(curWeek),w=W();
+  freezePast(k);
+  w.scale=key;if(w.scaleVals)SCALE_KEYS.forEach(x=>delete w.scaleVals[x]);DB.scaleNow={k:key,from:k};
+  save();render();
+}
+function editScale(key){
+  if(!isOwner())return;scalesInit();
+  const s=DB.scales[key],t=key==='winter'?'Зимняя шкала':'Летняя шкала';
+  sheet(`<div class="sh"><div><b>${t}</b><span>впишите суммы и нажмите «Сохранить»</span></div>
+      <button class="x" onclick="closeSheet()">×</button></div>
+    <label class="f big"><span>8% — если касса за смену от, ₸</span>
+      <input type="number" inputmode="numeric" id="sc8" value="${s.shift8}"></label>
+    <label class="f big"><span>7% — если касса за смену от, ₸</span>
+      <input type="number" inputmode="numeric" id="sc7" value="${s.shift7}"></label>
+    <div class="mini" style="margin:-4px 0 12px">Меньше — 6%.</div>
+    <details class="scx"><summary>Если смены неизвестны (по кассе за неделю)</summary>
+      <label class="f"><span>8% — касса за неделю от, ₸</span><input type="number" inputmode="numeric" id="scw8" value="${s.week8}"></label>
+      <label class="f"><span>7% — касса за неделю от, ₸</span><input type="number" inputmode="numeric" id="scw7" value="${s.week7}"></label>
+    </details>
+    <button class="btn" onclick="saveScale('${key}')">Сохранить</button>
+    <div class="note">Новые цифры действуют с этой недели. Прошлые недели не меняются.</div>`);
+}
+function saveScale(key){
+  if(!isOwner()){closeSheet();return;}
+  const v=id=>Math.round(+String(document.getElementById(id).value).replace(/\s/g,'')||0);
+  const n={shift8:v('sc8'),shift7:v('sc7'),week8:v('scw8'),week7:v('scw7')};
+  if(!(n.shift7>0&&n.shift8>n.shift7)){alert(T('Сумма для 8% должна быть больше, чем для 7%.'));return;}
+  if(!(n.week7>0&&n.week8>n.week7)){alert(T('Сумма для 8% должна быть больше, чем для 7%.'));return;}
+  freezePast(iso(curWeek),key);
+  DB.scales[key]=n;
+  const cw=W();if(weekScaleKey(iso(curWeek),cw)===key&&cw.scaleVals)SCALE_KEYS.forEach(x=>delete cw.scaleVals[x]);
+  save();closeSheet();render();
+}
+/* Кому сколько платить — первое, что видит хозяйка: имя · процент · сумма · почему. */
 function payTable(r){
-  const rows=r.rows.filter(p=>p.fact>0||p.pay>0).sort((a,b)=>b.pay-a.pay), zero=r.rows.length-rows.length;
+  const rows=r.rows.filter(p=>p.fact>0||p.pay>0).sort((a,b)=>b.pay-a.pay);
   if(!rows.length)return '';
   const e=new Date(curWeek);e.setDate(e.getDate()+6);const f=x=>String(x.getDate()).padStart(2,'0')+'.'+String(x.getMonth()+1).padStart(2,'0');
   const auto=calcAuto?`<div class="mini" style="margin:-4px 0 10px">Показана прошлая неделя — текущая ещё не закончилась.</div>`:'';
+  const sub=p=>p.hasOverride?`<span>поставлено вручную</span>`
+    :p.s.noFg?`<span>нет в Face ID</span>`
+    :`${p.shifts?`${p.shifts} <span>смен</span> · `:''}<span>опозданий</span> ${p.late}`;
   return `<div class="card paytbl" style="margin-bottom:14px">
-    <h3 class="s" style="margin-top:0">Кому сколько платить · ${f(curWeek)} – ${f(e)}</h3>${auto}
+    <h3 class="s" style="margin-top:0"><span>Кому сколько платить</span> · ${f(curWeek)} – ${f(e)}</h3>${auto}
     ${rows.map(p=>`<button class="ptr" onclick="payGo('${p.s.id}')">
-      <span class="ptn">${p.s.name}${p.s.active?'':' (уволен)'}</span><span class="lvl l${p.lvl}">${p.lvl}%</span><b class="num">${fmt(p.pay)}</b></button>`).join('')}
+      <span class="ptn">${p.s.name}<small>${sub(p)}</small></span><span class="lvl l${p.lvl}">${p.lvl}%</span><b class="num">${fmt(p.pay)}</b></button>`).join('')}
     <div class="ptr ptt"><span class="ptn">Итого к выплате</span><span></span><b class="num">${fmt(r.fund)}</b></div>
-    <div class="mini" style="margin-top:10px">Нажмите на имя — почему такой процент, смены, опоздания, 9%.${zero?` Без кассы в отчёте: ${zero}.`:''}</div>
+    <div class="mini" style="margin-top:10px">Нажмите на имя — почему такой процент.</div>
   </div>`;
 }
 function payGo(id){const c=document.getElementById('pc-'+id);if(!c)return;c.scrollIntoView({behavior:'smooth',block:'start'});
@@ -1563,49 +1707,55 @@ function saveWeekly(sid){
     else{w.overrideLevel[sid]=+ov;w.overrideReason[sid]=re;}}
   closeSheet();render();
 }
+/* Ведомость как у бухгалтера: только те, у кого есть касса; итоги по всем деньгам; на языке сайта. */
+function payRows(r){return r.rows.filter(p=>p.fact>0||p.pay>0).sort((a,b)=>a.s.name.localeCompare(b.s.name,'ru'));}
+function weekTitle(){
+  const e=new Date(curWeek);e.setDate(e.getDate()+6);
+  const d=x=>String(x.getDate()).padStart(2,'0')+'.'+String(x.getMonth()+1).padStart(2,'0')+'.'+x.getFullYear();
+  return {from:d(curWeek),to:d(e)};
+}
+const LX=s=>LANG==='kz'?swap(s):s;
 function exportXls(){
-  const r=calc();
-  const rows=[['Официант','Смен','Опозданий (было)','Отзывов','Опозданий (после)','Касса, ₸','За смену, ₸','Уровень %','Посуда','Авансы','Штрафы','К выплате','Долг']];
-  r.rows.forEach(p=>rows.push([p.s.name,p.shifts||'',p.lateRaw,p.reviews||'',p.late,Math.round(p.fact),
-    p.avg!=null?Math.round(p.avg):'',p.lvl,Math.round(p.posuda),Math.round(p.avans),Math.round(p.fine),Math.round(p.pay),p.debt||'']));
-  rows.push(['ИТОГО','','','','','','','','','','',Math.round(r.fund),'']);
-  const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,ws,'Выплата');XLSX.writeFile(wb,`Выплата_${iso(curWeek)}.xlsx`);
+  const r=calc(),rows=payRows(r),t=weekTitle(),sc=r.scale==='winter'?'зимняя':'летняя';
+  const H=['№','Официант','Смен','Опозданий','Касса','%','Начислено','Посуда','Аванс','Штраф','К выплате'].map(LX);
+  const aoa=[[LX('Ведомость оплаты официантов')+' · '+t.from+' – '+t.to+' · '+LX('шкала '+sc)],[],H];
+  let tot={fact:0,acc:0,posuda:0,avans:0,fine:0,pay:0};
+  rows.forEach((p,i)=>{const acc=Math.round(p.fact*p.lvl/100);
+    tot.fact+=p.fact;tot.acc+=acc;tot.posuda+=p.posuda;tot.avans+=p.avans;tot.fine+=p.fine;tot.pay+=p.pay;
+    aoa.push([i+1,p.s.name+(p.s.noFg?' *':''),p.s.noFg?'':p.shifts,p.s.noFg?'':p.late,Math.round(p.fact),p.hasOverride?p.lvl+' (вручную)':p.lvl,
+      acc,Math.round(p.posuda)||'',Math.round(p.avans)||'',Math.round(p.fine)||'',Math.round(p.pay)]);});
+  aoa.push(['',LX('Итого'),'','',Math.round(tot.fact),'',tot.acc,Math.round(tot.posuda),Math.round(tot.avans),Math.round(tot.fine),Math.round(tot.pay)]);
+  if(rows.some(p=>p.s.noFg)){aoa.push([]);aoa.push(['','* '+LX('нет в Face ID — смены и опоздания не учтены')]);}
+  const ws=XLSX.utils.aoa_to_sheet(aoa),wb=XLSX.utils.book_new();
+  ws['!cols']=[{wch:4},{wch:26},{wch:6},{wch:10},{wch:12},{wch:10},{wch:12},{wch:9},{wch:9},{wch:8},{wch:12}];
+  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:10}}];
+  XLSX.utils.book_append_sheet(wb,ws,LX('Ведомость'));
+  XLSX.writeFile(wb,LX('Ведомость')+'_'+t.from+'-'+t.to+'.xlsx');
 }
 function printPdf(){
-  const r=calc(),w=W(),e=new Date(curWeek);e.setDate(e.getDate()+6);const d=new Date();
-  document.getElementById('printArea').innerHTML=`
-    <div class="pr-h"><b>Кафе «Жаксылык» — расчёт оплаты официантов</b>
-      <span>Неделя ${curWeek.getDate()} ${MON[curWeek.getMonth()]} — ${e.getDate()} ${MON[e.getMonth()]} ${e.getFullYear()} ·
-        сформирован ${d.getDate()}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}</span></div>
-    <div class="pr-k">
-      <div><small>Касса недели</small><b>${fmt(r.factTotal)}</b></div>
-      <div><small>К выплате</small><b>${fmt(r.fund)}</b></div>
-      <div><small>Доля от кассы</small><b>${r.factTotal?(r.fund/r.factTotal*100).toFixed(2)+'%':'—'}</b></div></div>
+  const r=calc(),rows=payRows(r),t=weekTitle(),d=new Date();
+  let tot={fact:0,acc:0,posuda:0,avans:0,fine:0};
+  rows.forEach(p=>{tot.fact+=p.fact;tot.acc+=p.fact*p.lvl/100;tot.posuda+=p.posuda;tot.avans+=p.avans;tot.fine+=p.fine;});
+  const m=v=>v?fmt(v):'—';
+  const html=`
+    <div class="pr-h"><b>Кафе «Жаксылык» — ведомость оплаты официантов</b>
+      <span>Неделя ${t.from} – ${t.to} · шкала ${r.scale==='winter'?'зимняя':'летняя'} · сформирована ${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}</span></div>
     <table class="pr"><thead><tr>
-      <th>Официант</th><th class="n">Смен</th><th class="n">Опозд.</th><th class="n">Отзывов</th><th class="n">Касса</th>
-      <th class="n">За смену</th><th class="n">Уровень</th><th class="n">Посуда</th><th class="n">Авансы</th>
-      <th class="n">Штрафы</th><th class="n">К выплате</th></tr></thead>
-      <tbody>${r.rows.map(p=>`<tr><td>${p.s.name}</td><td class="n">${p.shifts||'—'}</td>
-        <td class="n">${p.late}${p.covered?` (было ${p.lateRaw})`:''}</td><td class="n">${p.reviews||'—'}</td>
-        <td class="n">${fmt(p.fact)}</td>
-        <td class="n">${p.mode==='shift'?fmt(p.avg):'—'}</td><td class="n">${p.lvl}%${p.hasOverride?' *':''}</td>
-        <td class="n">${p.posuda?'−'+fmt(p.posuda):'—'}</td><td class="n">${p.avans?'−'+fmt(p.avans):'—'}</td>
-        <td class="n">${p.fine?'−'+fmt(p.fine):'—'}</td><td class="n"><b>${fmt(p.pay)}</b>${p.debt?`<br><small>долг ${fmt(p.debt)}</small>`:''}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td colspan="10">Итого к выплате</td><td class="n">${fmt(r.fund)}</td></tr></tfoot></table>
-    ${r.rows.some(p=>p.notes.length)?`<div style="margin-top:14px">
-      <b style="font-size:10pt">Записи за неделю</b>
-      <table class="pr" style="margin-top:6px"><thead><tr><th>День</th><th>Официант</th><th>Тип</th><th>Комментарий</th><th class="n">Сумма</th></tr></thead>
-      <tbody>${r.rows.flatMap(p=>p.notes.map(n=>`<tr><td>${DAYS[n.day]}</td><td>${p.s.name}</td>
-        <td>${noteTypeLabel(n.type)}</td><td>${n.text||'—'}</td><td class="n">${+n.amount?fmt(n.amount):'—'}</td></tr>`)).join('')}</tbody></table></div>`:''}
-    ${r.rows.some(p=>p.hasOverride)?`<div style="margin-top:14px">
-      <b style="font-size:10pt">Уровень 9% назначен вручную</b>
-      <table class="pr" style="margin-top:6px"><thead><tr><th>Официант</th><th>Причина</th></tr></thead>
-      <tbody>${r.rows.filter(p=>p.hasOverride).map(p=>`<tr><td>${p.s.name}</td><td>${p.reason||'—'}</td></tr>`).join('')}</tbody></table></div>`:''}
-    <div class="pr-f">Уровень — меньший из двух потолков: касса за смену (или за неделю, если смены не внесены) и опоздания.
-      Каждые ${DB.calcCfg.reviewsPerLate||10} отзывов гасят одно опоздание — колонка «Опозданий» показывает итог уже с учётом отзывов.
-      * — уровень поставлен хозяйкой вручную. К выплате = касса × уровень − посуда − авансы − штрафы.</div>
+      <th class="n">№</th><th>Официант</th><th class="n">Смен</th><th class="n">Опозданий</th><th class="n">Касса</th><th class="n">%</th>
+      <th class="n">Начислено</th><th class="n">Посуда</th><th class="n">Аванс</th><th class="n">Штраф</th><th class="n">К выплате</th></tr></thead>
+      <tbody>${rows.map((p,i)=>`<tr><td class="n">${i+1}</td><td>${p.s.name}${p.s.noFg?' *':''}</td>
+        <td class="n">${p.s.noFg?'—':p.shifts||'—'}</td><td class="n">${p.s.noFg?'—':p.late}</td>
+        <td class="n">${fmt(p.fact)}</td><td class="n">${p.lvl}%${p.hasOverride?' **':''}</td>
+        <td class="n">${fmt(p.fact*p.lvl/100)}</td><td class="n">${m(p.posuda)}</td><td class="n">${m(p.avans)}</td>
+        <td class="n">${m(p.fine)}</td><td class="n"><b>${fmt(p.pay)}</b>${p.debt?`<br><small>долг ${fmt(p.debt)}</small>`:''}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td></td><td>Итого</td><td></td><td></td><td class="n">${fmt(tot.fact)}</td><td></td><td class="n">${fmt(tot.acc)}</td>
+        <td class="n">${m(tot.posuda)}</td><td class="n">${m(tot.avans)}</td><td class="n">${m(tot.fine)}</td><td class="n">${fmt(r.fund)}</td></tr></tfoot></table>
+    ${rows.some(p=>p.hasOverride)?`<div style="margin-top:12px"><b style="font-size:10pt">** Процент поставлен вручную</b>
+      ${rows.filter(p=>p.hasOverride).map(p=>`<div style="font-size:9.5pt">${p.s.name} — ${p.lvl}%${p.reason?': '+p.reason:''}</div>`).join('')}</div>`:''}
+    <div class="pr-f">Процент: касса за смену по шкале — и не выше, чем позволяют опоздания.
+      ${rows.some(p=>p.s.noFg)?'* — нет в Face ID: смены и опоздания не учтены. ':''}К выплате = начислено − посуда − аванс − штраф.</div>
     <div class="pr-sign"><div>Подпись хозяйки</div><div>Подпись администратора</div></div>`;
+  document.getElementById('printArea').innerHTML=LX(html);
   window.print();
 }
 
@@ -1647,17 +1797,14 @@ function vMore(){
       <h3 class="s">Правила расчёта</h3>
       <div class="card">
         <div class="mini" style="line-height:1.75">
-          • Если внесены смены: касса ÷ смены. От ${fmtS(DB.calcCfg.shift8)} за смену — 8%,
-            от ${fmtS(DB.calcCfg.shift7)} — 7%, иначе 6%.<br>
-          • Если смены не внесены: вся касса за неделю. От ${fmtS(DB.calcCfg.week8)} — 8%,
-            от ${fmtS(DB.calcCfg.week7)} — 7%, иначе 6%.<br>
+          • Суммы для 8% и 7% — на вкладке «Расчёт», блок «Шкала процентов» (летняя и зимняя).<br>
           • Опозданий ${DB.calcCfg.late6} и больше — потолок 6%. Ровно ${DB.calcCfg.late7} — потолок 7%. Меньше — можно 8%.<br>
           • Каждые ${DB.calcCfg.reviewsPerLate||10} отзывов гасят одно опоздание.<br>
           • Итоговый уровень — меньший из двух. 9% в расчёте не участвует — хозяйка ставит его
             вручную по конкретному официанту, в его карточке на вкладке «Расчёт».
         </div>
-        ${isOwner()?`<div style="margin-top:12px"><button class="btn gh sm" onclick="editCalcCfg()">Настроить пороги</button></div>`
-          :`<div class="mini" style="margin-top:12px">Пороги меняет только хозяйка.</div>`}
+        ${isOwner()?`<div style="margin-top:12px"><button class="btn gh sm" onclick="editCalcCfg()">Опоздания и отзывы</button></div>`
+          :`<div class="mini" style="margin-top:12px">Меняет только хозяйка.</div>`}
       </div>
 
       <h3 class="s">График работы</h3>
@@ -1721,12 +1868,7 @@ function editCalcCfg(){
   const c=DB.calcCfg;
   sheet(`<div class="sh"><div><b>Правила расчёта</b><span>пороги можно менять</span></div>
       <button class="x" onclick="closeSheet()">×</button></div>
-    <h3 class="s" style="margin-top:0">Если известны смены — касса за смену</h3>
-    <label class="f"><span>От суммы — 8%, ₸</span><input type="number" inputmode="numeric" id="cS8" value="${c.shift8}"></label>
-    <label class="f"><span>От суммы — 7%, ₸</span><input type="number" inputmode="numeric" id="cS7" value="${c.shift7}"></label>
-    <h3 class="s">Если смены не вносили — вся касса за неделю</h3>
-    <label class="f"><span>От суммы — 8%, ₸</span><input type="number" inputmode="numeric" id="cW8" value="${c.week8}"></label>
-    <label class="f"><span>От суммы — 7%, ₸</span><input type="number" inputmode="numeric" id="cW7" value="${c.week7}"></label>
+    <div class="note" style="margin-top:0">Суммы для 8% и 7% меняются на вкладке «Расчёт» → «Шкала процентов».</div>
     <h3 class="s">Опоздания — потолок уровня</h3>
     <label class="f"><span>Опозданий для потолка 7%</span><input type="number" inputmode="numeric" id="cL7" value="${c.late7}"></label>
     <label class="f"><span>Опозданий для потолка 6%</span><input type="number" inputmode="numeric" id="cL6" value="${c.late6}"></label>
@@ -1740,16 +1882,13 @@ function editCalcCfg(){
 }
 function saveCalcCfg(){
   if(!isOwner()){closeSheet();return;}
-  DB.calcCfg={
-    shift8:+document.getElementById('cS8').value||375000,
-    shift7:+document.getElementById('cS7').value||275000,
-    week8:+document.getElementById('cW8').value||2200000,
-    week7:+document.getElementById('cW7').value||1000000,
+  freezePast(iso(mondayOf(new Date())),null,true);
+  DB.calcCfg={...DB.calcCfg,
     late7:+document.getElementById('cL7').value||3,
     late6:+document.getElementById('cL6').value||4,
     reviewsPerLate:+document.getElementById('cRv').value||10,
   };
-  closeSheet();render();
+  save();closeSheet();render();
 }
 function editStaff(id){
   const s=id?DB.staff.find(x=>x.id===id):null;
@@ -1894,16 +2033,11 @@ function loadIiko(el){
     });
     if(!Object.keys(rev).length){alert('В файле не нашлось строк с выручкой официантов'+(bad.length?'\nНе удалось прочитать: '+bad.join('; '):''));return;}
     W().revenue=rev;
-    /* привязываем имя из отчёта к официанту, даже если слова в другом порядке */
-    let linkedN=0;
-    Object.keys(rev).forEach(nm=>{
-      if(DB.staff.some(x=>(x.iiko||x.name)===nm))return;
-      const s=repMatch(nm);if(s&&!rev[s.iiko||s.name]){s.iiko=nm;linkedN++;}
-    });
+    /* имя из отчёта связывается с официантом при каждом расчёте (revOwners) — здесь ничего не переписываем */
     if(colPosuda>=0||colAvans>=0){
-      const w=W();
+      const w=W(),own=revOwners(w);
       Object.entries(rev).forEach(([nm])=>{
-        const s=DB.staff.find(x=>(x.iiko||x.name)===nm);if(!s)return;
+        const s=own[nm];if(!s)return;
         // число в файле (в том числе 0) заменяет старое; пустая ячейка убирает только то, что пришло из прошлого файла, ручной ввод не трогает
         const put=(key,seen,val)=>{const src=(w.fromReport=w.fromReport||{})[key]=w.fromReport[key]||{};
           if(seen){if(val)w[key][s.id]=val;else delete w[key][s.id];src[s.id]=val||0;}
@@ -1915,14 +2049,9 @@ function loadIiko(el){
     render();
     const c=repCheck(W());
     (LANG==='kz'?m=>alert(swap(m)):alert)('Загружено: '+Object.keys(rev).length+' официантов, касса '+fmt(Object.values(rev).reduce((a,b)=>a+b,0))
-      +(colPosuda>=0?'\nПосуда — забрана из файла':'')
-      +(colAvans>=0?'\nАвансы — забраны из файла':'')
-      +(linkedN?'\nСвязано по имени: '+linkedN:'')
+      +'\nВсе вошли в расчёт.'
       +(bad.length?'\n\nВНИМАНИЕ, не удалось прочитать и НЕ загружено: '+bad.join('; '):'')
-      +(c&&c.notIn.length?'\n\nНет среди официантов: '+c.notIn.join(', '):'')
-      +(c&&c.inactive.length?'\nУволены, но включены в расчёт (есть касса): '+c.inactive.map(x=>x.nm).join(', '):'')
-      +(c&&c.noRep.length?'\nНет в отчёте: '+c.noRep.map(s=>s.name).join(', '):'')
-      +(c&&(c.notIn.length||c.inactive.length||c.noRep.length)?'\n\nПодробно — на вкладке «Расчёт».':''));
+      +(c&&c.notIn.length?'\n\nНет в Face ID (опоздания не учтены): '+c.notIn.join(', '):''));
   });
 }
 function readXlsx(f,cb){
@@ -1972,7 +2101,7 @@ function seed(){
 if(load())loadBase();else seed();
 drawNav();render();cloudStart();
 /* Автообновление: вышла новая версия — страница сама перезагрузится, но только когда никто ничего не вводит и всё отправлено */
-const APP_VER='2026-12-18.2';
+const APP_VER='2026-12-19.1';
 async function checkVer(){
   try{
     if(document.hidden||TYPED||document.getElementById('ov').classList.contains('on')||!allSent()) return;
