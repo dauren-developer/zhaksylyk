@@ -1532,6 +1532,7 @@ function vCalc(){
     <div class="pad"><h2 class="t">Расчёт недели</h2>
       ${repUploadCard()}
       ${fgStatusLine()}
+      ${noSchedNote(r)}
       ${isOwner()?scaleCard(r):''}
       ${payTable(r)}
       ${r.rows.some(p=>p.fact>0)?`<h3 class="s">Подробно по каждому</h3><div class="cols">`+r.rows.filter(p=>p.fact>0||p.pay>0).sort((a,b)=>b.pay-a.pay).map(p=>`
@@ -1565,6 +1566,17 @@ function whyLines(p){
   if(!p.s.noFg)L.push(`<span>опозданий</span> <b>${p.late}</b>${p.covered?` <span>(было</span> ${p.lateRaw}<span>, отзывы сняли</span> ${p.covered})`:''} → ${p.lateLvl<8?`<b>не больше ${p.lateLvl}%</b>`:`<span>не мешают</span>`}`);
   if(p.lateLvl<p.cashLvl)L.push(`<span>Получается</span> <b>${p.lvl}%</b> <span>— из-за опозданий</span>`);
   return L;
+}
+/* Официант отметился в день, на который графика не было: опоздание посчитать не от чего — предупреждаем */
+function noSchedNote(r){
+  if(!FG_CACHE.staff.some(x=>x.sched))return '';
+  const wk=iso(curWeek),kz=LANG==='kz',L=[];
+  r.rows.forEach(p=>{const id=fgIdOf(p.s),x=FG_CACHE.staff.find(q=>q.id===id);if(!x)return;const s=x.sched||{},src=(s.w&&s.w[wk])||s;let n=0;
+    for(let i=0;i<7;i++){const d=FG_CACHE.days[iso(dayDate(i))]||{},rec=d[id];
+      if(rec&&rec.in&&!(src[i]&&src[i].start)&&!Object.values(d).some(z=>z&&z.subBy===id))n++;}
+    if(n)L.push(p.s.name+' ('+n+')');});
+  if(!L.length)return '';
+  return `<div class="note warn" style="margin:0 0 14px" data-notr><b>${kz?'Кестесіз жұмыс істеген күндер бар':'Есть дни без графика'}</b><br>${kz?'Бұл күндерде кешігу есептелмеді. Әкімші Face Guard-та кестені қойса, өзі қайта есептеледі.':'В эти дни опоздания не посчитаны. Когда админ поставит график в Face Guard, всё пересчитается само.'}<details style="margin-top:6px"><summary>${kz?'Кім, неше күн':'Кто и сколько дней'}: ${L.length}</summary>${L.join(', ')}</details></div>`;
 }
 function fgStatusLine(){
   if(FG_CACHE.err)return `<div class="note warn" style="margin:0 0 14px"><b>Нет связи с Face ID.</b> <span>Смены и опоздания сейчас не учтены. Сообщите Даурену.</span></div>`;
@@ -2136,7 +2148,7 @@ function seed(){
 if(load())loadBase();else seed();
 drawNav();render();cloudStart();
 /* Автообновление: вышла новая версия — страница сама перезагрузится, но только когда никто ничего не вводит и всё отправлено */
-const APP_VER='2026-12-19.2';
+const APP_VER='2026-12-25.1';
 async function checkVer(){
   try{
     if(document.hidden||TYPED||document.getElementById('ov').classList.contains('on')||!allSent()) return;
