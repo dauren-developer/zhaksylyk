@@ -241,10 +241,10 @@ option{background:#16223A;color:var(--ink)}
 .f.big input{font-size:22px;padding:14px}.f.big span{font-size:15px}
 .nw{white-space:nowrap}.sclh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.sclh .s{margin:0 0 4px}.sclh .btn{width:auto;flex:none;padding:0 14px;min-height:46px}
 .scl3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}.scl3 div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:12px;background:var(--soft);text-align:center}.scl3 b{font-size:15px;white-space:nowrap}.scl3 small{color:var(--muted);font-size:12.5px}
-.sdr{display:flex;align-items:center;gap:10px;margin:8px 0;min-height:52px;flex-wrap:wrap}.sdr small{color:var(--muted);font-size:13.5px}.sdm{display:flex;align-items:center;gap:6px;flex:1;font-size:14.5px;flex-wrap:wrap}.sdr:has(.sdm){flex-wrap:nowrap}.sdr:has(.sdm) .sdn{flex:none;width:150px;min-width:0}.sdt{font-size:15.5px}
+.sdr{display:flex;align-items:center;gap:10px;margin:8px 0;min-height:52px;flex-wrap:wrap}.sdr small{color:var(--muted);font-size:13.5px}.sdm{display:flex;align-items:center;gap:8px;flex:1;font-size:14.5px;line-height:1.35}.sdm>span:first-child{flex:1}.sdr:has(.sdm){flex-wrap:nowrap}.sdr:has(.sdm) .sdn{flex:none;width:150px;min-width:0}.sdt{font-size:15.5px}
 .sdn{display:flex;flex:1;min-width:170px;max-width:230px;border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:var(--soft)}
-.sdn button{width:48px;min-height:50px;flex:none;font-size:24px;color:var(--ink);background:var(--chip);border:0}
-.sdn input{flex:1;min-width:0;width:0;border:0;border-radius:0;background:transparent;text-align:center;font-size:19px;font-weight:700;color:var(--ink);padding:0 4px;margin:0}
+.sdn button{width:42px;min-height:50px;flex:none;font-size:24px;color:var(--ink);background:var(--chip);border:0}
+.sdn input{flex:1;min-width:0;width:0;border:0;border-radius:0;background:transparent;text-align:center;font-size:18px;font-weight:700;color:var(--ink);padding:0;margin:0}
 .sdp{font-size:15px;line-height:2;margin-bottom:10px}.sdend{position:sticky;bottom:0;z-index:2;margin-top:14px;padding:10px 0;border-top:1px solid var(--line2);background:#121D31}#sdSave:disabled{opacity:.45}
 .scx{margin:0 0 14px}.scx summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 .ptr{display:grid;grid-template-columns:1fr auto minmax(96px,auto);align-items:center;gap:10px;width:100%;padding:11px 2px;border-bottom:1px solid var(--line2);text-align:left;font-size:15px;color:var(--ink)}
@@ -767,7 +767,7 @@ const TR={
 "Опозданий для 6% должно быть больше, чем для 7%.":"6%-дың кешігу саны 7%-дікінен көп болуы керек.","Впишите, сколько отзывов гасят 1 опоздание.":"Неше пікір 1 кешігуді жоятынын жазыңыз.",
 "• Суммы для 8% и 7% и опоздания меняются на вкладке «Расчёт», блок «Шкала процентов».":"• 8% пен 7% сомалары мен кешігу ережесі «Есептеу» бөлімінде, «Пайыз шкаласы» блогында өзгертіледі.",
 "Процент поставила хозяйка:":"Пайызды басшы қойды:","Изменить шкалу":"Шкаланы өзгерту","и больше":"және одан көп","₸ и больше":"₸ және одан көп","Это касса за одну смену.":"Бұл — бір ауысымдағы касса.",
-"Опозданий за неделю":"Аптадағы кешігу","и больше —":"және одан көп —","✓ Сохранено.":"✓ Сақталды.","Выплаты этой недели не изменились.":"Бұл аптаның төлемдері өзгерген жоқ.","Всего к выплате:":"Барлығына төленеді:",
+"От {a} опозданий за неделю — максимум 7%, от {b} — максимум 6%.":"Аптасына {a} рет кешіксе — ең көбі 7%, {b} рет кешіксе — ең көбі 6%.","опозданий и больше — максимум":"рет және одан көп кешіксе — ең көбі","✓ Сохранено.":"✓ Сақталды.","Выплаты этой недели не изменились.":"Бұл аптаның төлемдері өзгерген жоқ.","Всего к выплате:":"Барлығына төленеді:",
 "пока не нажмёте «Сохранить», ничего не изменится":"«Сақтау» баспайынша ештеңе өзгермейді","Касса за одну смену":"Бір ауысымдағы касса","Сколько опозданий за неделю":"Аптасына неше рет кешіккен",
 "не больше":"ең көбі","Редкие настройки":"Сирек керек баптаулар","Если Face ID не показал смены — касса за неделю":"Face ID ауысымды көрсетпесе — апталық касса",
 "Официантов:":"Даяшылар:","Действует с недели":"Қай аптадан бастап:","Прошлые недели не меняются.":"Өткен апталар өзгермейді.",
@@ -1584,7 +1584,7 @@ function scaleCard(r){
       <div><span class="lvl l7">7%</span><b>${fmt(c.shift7)}</b><small>и больше</small></div>
       <div><span class="lvl l6">6%</span><b>—</b><small>если меньше</small></div>
     </div>
-    <div class="mini"><span>Это касса за одну смену.</span> <span>Опозданий за неделю</span> ${c.late7} — <span>не больше</span> 7%, ${c.late6} — <span>не больше</span> 6%.</div>
+    <div class="mini"><span>Это касса за одну смену.</span> <span>${T('От {a} опозданий за неделю — максимум 7%, от {b} — максимум 6%.').replace('{a}',c.late7).replace('{b}',c.late6)}</span></div>
     ${m?`<div class="note ok" style="margin:12px 0 0"><b>✓ Сохранено.</b> ${m.was===m.now?'<span>Выплаты этой недели не изменились.</span>':`<span>Всего к выплате:</span> <span class="nw">${fmt(m.was)} →</span> <b class="nw">${fmt(m.now)}</b>`}</div>`:''}
     
   </div>`;
@@ -1622,7 +1622,7 @@ function sdRow(f,tag,after){
     <button type="button" aria-label="+" onclick="sdStep('${f}',1)">+</button></div>${!after?'':after.includes('sdm')?after:`<small>${after}</small>`}</div>`;
 }
 function scaleSheet(){
-  const lv=n=>`<span class="lvl l${n}">${n}%</span>`,mx=n=>`<span class="sdm"><span>и больше —</span> <span>не больше</span> ${lv(n)}</span>`;
+  const lv=n=>`<span class="lvl l${n}">${n}%</span>`,mx=n=>`<span class="sdm"><span>опозданий и больше — максимум</span> ${lv(n)}</span>`;
   const e=new Date(curWeek);e.setDate(e.getDate()+6);const f=x=>String(x.getDate()).padStart(2,'0')+'.'+String(x.getMonth()+1).padStart(2,'0');
   sheet(`<div class="sh"><div><b>Шкала процентов</b><span>пока не нажмёте «Сохранить», ничего не изменится</span></div>
       <button class="x" onclick="closeSheet()">×</button></div>
