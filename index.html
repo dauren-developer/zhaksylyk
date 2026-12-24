@@ -242,6 +242,14 @@ option{background:#16223A;color:var(--ink)}
 .sch{font-size:13px;font-weight:700;opacity:.75;margin:14px 0 4px}.sct div.mini{display:block;font-size:13.5px;padding-top:8px}.sct div.mini span{flex:none}.sct div{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:15.5px}.sct b{margin-left:auto;white-space:nowrap}.sct span:not(.lvl){flex:1}
 .why{margin-top:10px;font-size:14px;line-height:1.7}.why b{font-weight:600}
 .f.big input{font-size:22px;padding:14px}.f.big span{font-size:15px}
+.nw{white-space:nowrap}.sclh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.sclh .s{margin:0 0 4px}.sclh .btn{width:auto;flex:none;padding:0 14px;min-height:46px}
+.scl3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}.scl3 div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:12px;background:var(--soft);text-align:center}.scl3 b{font-size:15px;white-space:nowrap}.scl3 small{color:var(--muted);font-size:12.5px}
+#sheet .scrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 6px}
+.sdr{display:flex;align-items:center;gap:10px;margin:8px 0;min-height:52px;flex-wrap:wrap}.sdr small{color:var(--muted);font-size:13.5px}.sdm{display:flex;align-items:center;gap:6px;flex:1;font-size:14.5px;flex-wrap:wrap}.sdr:has(.sdm){flex-wrap:nowrap}.sdr:has(.sdm) .sdn{flex:none;width:150px;min-width:0}.sdt{font-size:15.5px}
+.sdn{display:flex;flex:1;min-width:170px;max-width:230px;border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:var(--soft)}
+.sdn button{width:48px;min-height:50px;flex:none;font-size:24px;color:var(--ink);background:var(--chip);border:0}
+.sdn input{flex:1;min-width:0;width:0;border:0;border-radius:0;background:transparent;text-align:center;font-size:19px;font-weight:700;color:var(--ink);padding:0 4px;margin:0}
+.sdp{font-size:15px;line-height:2;margin-bottom:10px}.sdend{position:sticky;bottom:0;z-index:2;margin-top:14px;padding:10px 0;border-top:1px solid var(--line2);background:#121D31}#sdSave:disabled{opacity:.45}
 .scx{margin:0 0 14px}.scx summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 0}
 .ptr{display:grid;grid-template-columns:1fr auto minmax(96px,auto);align-items:center;gap:10px;width:100%;padding:11px 2px;border-bottom:1px solid var(--line2);text-align:left;font-size:15px;color:var(--ink)}
 .ptr .ptn{font-weight:600;line-height:1.25}
@@ -764,6 +772,11 @@ const TR={
 "Сколько отзывов гасят 1 опоздание":"Неше пікір 1 кешігуді жояды","Опоздания — одни для лета и зимы.":"Кешігу ережесі жазға да, қысқа да бірдей.",
 "Опозданий для 6% должно быть больше, чем для 7%.":"6%-дың кешігу саны 7%-дікінен көп болуы керек.","Впишите, сколько отзывов гасят 1 опоздание.":"Неше пікір 1 кешігуді жоятынын жазыңыз.",
 "• Суммы для 8% и 7% и опоздания меняются на вкладке «Расчёт», блок «Шкала процентов».":"• 8% пен 7% сомалары мен кешігу ережесі «Есептеу» бөлімінде, «Пайыз шкаласы» блогында өзгертіледі.",
+"Изменить шкалу":"Шкаланы өзгерту","и больше":"және одан көп","₸ и больше":"₸ және одан көп","Это касса за одну смену.":"Бұл — бір ауысымдағы касса.",
+"Опозданий за неделю":"Аптадағы кешігу","и больше —":"және одан көп —","✓ Сохранено.":"✓ Сақталды.","Выплаты этой недели не изменились.":"Бұл аптаның төлемдері өзгерген жоқ.","Всего к выплате:":"Барлығына төленеді:",
+"пока не нажмёте «Сохранить», ничего не изменится":"«Сақтау» баспайынша ештеңе өзгермейді","Касса за одну смену":"Бір ауысымдағы касса","Сколько опозданий за неделю":"Аптасына неше рет кешіккен",
+"не больше":"ең көбі","Редкие настройки":"Сирек керек баптаулар","Если Face ID не показал смены — касса за неделю":"Face ID ауысымды көрсетпесе — апталық касса",
+"Официантов:":"Даяшылар:","Действует с недели":"Қай аптадан бастап:","Прошлые недели не меняются.":"Өткен апталар өзгермейді.",
 "Открыть «Шкала процентов»":"«Пайыз шкаласын» ашу",
 "• Процент — меньший из двух: что дала касса и что позволили опоздания.":"• Пайыз — екеуінің кішісі: касса бергені және кешігу рұқсат еткені.","• 9% ставится только вручную — в карточке официанта на вкладке «Расчёт».":"• 9% тек қолмен қойылады — «Есептеу» бөлімінде, даяшының карточкасында.",
 "посуда −":"ыдыс −","аванс −":"аванс −","штраф −":"айыппұл −","причина 9%:":"9% себебі:"
@@ -1525,8 +1538,8 @@ function vCalc(){
     <div class="pad"><h2 class="t">Расчёт недели</h2>
       ${repUploadCard()}
       ${fgStatusLine()}
+      ${scaleCard(r)}
       ${payTable(r)}
-      ${Object.keys(w.revenue||{}).length?scaleCard(r):''}
       ${r.rows.some(p=>p.fact>0)?`<h3 class="s">Подробно по каждому</h3><div class="cols">`+r.rows.filter(p=>p.fact>0||p.pay>0).sort((a,b)=>b.pay-a.pay).map(p=>`
         <div class="card pc${p.lvl===9?' gold':''}" id="pc-${p.s.id}">
           <div class="pc-h">
@@ -1564,29 +1577,23 @@ function fgStatusLine(){
   if(FG_CACHE.ts)return `<div class="mini" style="margin:-4px 0 14px">✓ <span>Смены и опоздания — из Face ID</span></div>`;
   return '';
 }
-/* Шкала процентов: летняя / зимняя. Хозяйка переключает одной кнопкой и сама меняет цифры. */
+/* Шкала процентов. На вкладке — коротко, что действует; всё меняется в одном окне и только по «Сохранить». */
+let scaleMsg=null;
+const seasonName=k=>k==='winter'?'❄️ <span>Зимняя</span>':'☀️ <span>Летняя</span>';
 function scaleCard(r){
   scalesInit();
-  const k=r.scale,own=isOwner(),cfg=weekCfg(iso(curWeek),W()),sc=cfg;
-  const same=SCALE_KEYS.every(x=>+DB.scales.winter[x]===+DB.scales.summer[x]);
-  const b=(key,ic,t)=>`<button class="scb${k===key?' on':''}" ${own?`onclick="setScale('${key}')"`:'disabled'}><span class="ic">${ic}</span><span>${t}</span></button>`;
+  const own=isOwner(),c=weekCfg(iso(curWeek),W());
+  const m=scaleMsg&&scaleMsg.k===iso(curWeek)?scaleMsg:null;
   return `<div class="card scl">
-    <h3 class="s" style="margin-top:0">Шкала процентов</h3>
-    <div class="scrow">${b('summer','☀️','Летняя')}${b('winter','❄️','Зимняя')}</div>
-    <div class="sch">Касса за смену</div>
-    <div class="sct">
-      <div><span class="lvl l8">8%</span><span>касса за смену от</span> <b>${fmt(sc.shift8)}</b></div>
-      <div><span class="lvl l7">7%</span><span>касса за смену от</span> <b>${fmt(sc.shift7)}</b></div>
-      <div><span class="lvl l6">6%</span><span>если меньше</span></div>
+    <div class="sclh"><div><h3 class="s">Шкала процентов</h3><b>${seasonName(r.scale)}</b></div>${own?`<button class="btn sm" onclick="openScale()">✏️ <span>Изменить шкалу</span></button>`:''}</div>
+    <div class="scl3">
+      <div><span class="lvl l8">8%</span><b>${fmt(c.shift8)}</b><small>и больше</small></div>
+      <div><span class="lvl l7">7%</span><b>${fmt(c.shift7)}</b><small>и больше</small></div>
+      <div><span class="lvl l6">6%</span><b>—</b><small>если меньше</small></div>
     </div>
-    <div class="sch">Опоздания за неделю</div>
-    <div class="sct">
-      <div><span class="lvl l7">7%</span><span>не больше — если опозданий от</span> <b>${cfg.late7}</b></div>
-      <div><span class="lvl l6">6%</span><span>не больше — если опозданий от</span> <b>${cfg.late6}</b></div>
-      <div class="mini"><span>каждые </span>${cfg.reviewsPerLate||10} <span>отзывов гасят 1 опоздание</span></div>
-    </div>
-    ${k==='winter'&&same?`<div class="note warn" style="margin-top:10px">Зимние цифры ещё не вписаны — сейчас они как летние. Нажмите «Изменить цифры».</div>`:''}
-    ${own?`<button class="btn gh" style="margin-top:12px" onclick="editScale('${k}')">Изменить цифры</button>`:`<div class="mini" style="margin-top:10px">Шкалу меняет хозяйка.</div>`}
+    <div class="mini"><span>Это касса за одну смену.</span> <span>Опозданий за неделю</span> ${c.late7} — <span>не больше</span> 7%, ${c.late6} — <span>не больше</span> 6%.</div>
+    ${m?`<div class="note ok" style="margin:12px 0 0"><b>✓ Сохранено.</b> ${m.was===m.now?'<span>Выплаты этой недели не изменились.</span>':`<span>Всего к выплате:</span> <span class="nw">${fmt(m.was)} →</span> <b class="nw">${fmt(m.now)}</b>`}</div>`:''}
+    ${own?'':`<div class="mini" style="margin-top:10px">Шкалу меняет хозяйка.</div>`}
   </div>`;
 }
 /* прошлые недели запоминают свою шкалу и цифры — переключение и правка их не меняют */
@@ -1602,59 +1609,96 @@ function freezePast(before,onlyKey,late){
     if(Object.keys(v).length)w.scaleVals=v;
   });
 }
-function setScale(key){
-  if(!isOwner())return;
-  const k=iso(curWeek),w=W();
-  freezePast(k);
-  w.scale=key;if(w.scaleVals)SCALE_KEYS.forEach(x=>delete w.scaleVals[x]);DB.scaleNow={k:key,from:k};
-  save();render();
-}
-function editScale(key){
+/* Окно шкалы. SD — черновик: до «Сохранить» ничего в расчёте не меняется. */
+let SD=null;
+const SD_STEP={shift8:10000,shift7:10000,week8:100000,week7:100000,late7:1,late6:1,rv:1};
+const sdMoney=f=>/^(shift|week)/.test(f);
+const sdFmt=n=>String(n||0).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const sdBox=f=>sdMoney(f)?SD[SD.sel]:SD;
+function openScale(){
   if(!isOwner())return;scalesInit();
-  const s=DB.scales[key],t=key==='winter'?'Зимняя шкала':'Летняя шкала',c=DB.calcCfg||defaultCalcCfg();
-  sheet(`<div class="sh"><div><b>${t}</b><span>впишите цифры и нажмите «Сохранить»</span></div>
-      <button class="x" onclick="closeSheet()">×</button></div>
-    <h3 class="s" style="margin-top:0">1. Касса за смену</h3>
-    <label class="f big"><span>8% — если касса за смену от, ₸</span>
-      <input type="number" inputmode="numeric" id="sc8" value="${s.shift8}"></label>
-    <label class="f big"><span>7% — если касса за смену от, ₸</span>
-      <input type="number" inputmode="numeric" id="sc7" value="${s.shift7}"></label>
-    <div class="mini" style="margin:-4px 0 12px">Меньше — 6%.</div>
-    <details class="scx"><summary>Если смены неизвестны (по кассе за неделю)</summary>
-      <label class="f"><span>8% — касса за неделю от, ₸</span><input type="number" inputmode="numeric" id="scw8" value="${s.week8}"></label>
-      <label class="f"><span>7% — касса за неделю от, ₸</span><input type="number" inputmode="numeric" id="scw7" value="${s.week7}"></label>
-    </details>
-    <h3 class="s">2. Опоздания за неделю</h3>
-    <label class="f big"><span>Не больше 7% — если опозданий от</span>
-      <input type="number" inputmode="numeric" id="cL7" value="${c.late7}"></label>
-    <label class="f big"><span>Не больше 6% — если опозданий от</span>
-      <input type="number" inputmode="numeric" id="cL6" value="${c.late6}"></label>
-    <label class="f"><span>Сколько отзывов гасят 1 опоздание</span>
-      <input type="number" inputmode="numeric" id="cRv" value="${c.reviewsPerLate||10}"></label>
-    <div class="mini" style="margin:-4px 0 12px">Опоздания — одни для лета и зимы.</div>
-    <button class="btn" onclick="saveScale('${key}')">Сохранить</button>
-    <div class="note">Новые цифры действуют с этой недели. Прошлые недели не меняются.</div>`);
+  const c=weekCfg(iso(curWeek),W()),sel=weekScaleKey(iso(curWeek),W());
+  SD={sel,summer:{...DB.scales.summer},winter:{...DB.scales.winter},late7:+c.late7,late6:+c.late6,rv:+(c.reviewsPerLate||10)};
+  SCALE_KEYS.forEach(x=>SD[sel][x]=+c[x]);
+  SD.was=calc();scaleSheet();
 }
-function saveScale(key){
-  if(!isOwner()){closeSheet();return;}
-  const v=id=>Math.round(+String(document.getElementById(id).value).replace(/\s/g,'')||0);
-  const n={shift8:v('sc8'),shift7:v('sc7'),week8:v('scw8'),week7:v('scw7')};
-  if(!(n.shift7>0&&n.shift8>n.shift7)){alert(T('Сумма для 8% должна быть больше, чем для 7%.'));return;}
-  if(!(n.week7>0&&n.week8>n.week7)){alert(T('Сумма для 8% должна быть больше, чем для 7%.'));return;}
-  const L={late7:v('cL7'),late6:v('cL6'),reviewsPerLate:v('cRv')};
-  if(!(L.late7>0&&L.late6>L.late7)){alert(T('Опозданий для 6% должно быть больше, чем для 7%.'));return;}
-  if(!(L.reviewsPerLate>0)){alert(T('Впишите, сколько отзывов гасят 1 опоздание.'));return;}
-  const c=DB.calcCfg||defaultCalcCfg();
-  const lateCh=L.late7!==+c.late7||L.late6!==+c.late6||L.reviewsPerLate!==+(c.reviewsPerLate||10);
-  freezePast(iso(curWeek),key,lateCh);
-  DB.scales[key]=n;
-  if(lateCh)DB.calcCfg={...c,...L};
-  const cw=W();
-  if(cw.scaleVals){
-    if(weekScaleKey(iso(curWeek),cw)===key)SCALE_KEYS.forEach(x=>delete cw.scaleVals[x]);
-    if(lateCh)['late7','late6','reviewsPerLate'].forEach(x=>delete cw.scaleVals[x]);
+function sdRow(f,tag,after){
+  return `<div class="sdr">${tag}<div class="sdn">
+    <button type="button" aria-label="−" onclick="sdStep('${f}',-1)">−</button>
+    <input type="text" inputmode="numeric" id="sd-${f}" value="${sdMoney(f)?sdFmt(sdBox(f)[f]):sdBox(f)[f]}" oninput="sdType('${f}',this)" onfocus="this.select()">
+    <button type="button" aria-label="+" onclick="sdStep('${f}',1)">+</button></div>${!after?'':after.includes('sdm')?after:`<small>${after}</small>`}</div>`;
+}
+function scaleSheet(){
+  const lv=n=>`<span class="lvl l${n}">${n}%</span>`,mx=n=>`<span class="sdm"><span>и больше —</span> <span>не больше</span> ${lv(n)}</span>`;
+  const b=(k,ic,n)=>`<button type="button" class="scb${SD.sel===k?' on':''}" onclick="sdSeason('${k}')"><span class="ic">${ic}</span><span>${n}</span></button>`;
+  const e=new Date(curWeek);e.setDate(e.getDate()+6);const f=x=>String(x.getDate()).padStart(2,'0')+'.'+String(x.getMonth()+1).padStart(2,'0');
+  sheet(`<div class="sh"><div><b>Шкала процентов</b><span>пока не нажмёте «Сохранить», ничего не изменится</span></div>
+      <button class="x" onclick="closeSheet()">×</button></div>
+    <div class="scrow">${b('summer','☀️','Летняя')}${b('winter','❄️','Зимняя')}</div>
+    <h3 class="s">Касса за одну смену</h3>
+    ${sdRow('shift8',lv(8),'<span>₸ и больше</span>')}
+    ${sdRow('shift7',lv(7),'<span>₸ и больше</span>')}
+    <div class="sdr">${lv(6)}<span class="sdt">если меньше</span></div>
+    <h3 class="s">Сколько опозданий за неделю</h3>
+    ${sdRow('late7','',mx(7))}
+    ${sdRow('late6','',mx(6))}
+    <details class="scx"><summary>Редкие настройки</summary>
+      <div class="mini" style="margin:4px 0">Сколько отзывов гасят 1 опоздание</div>${sdRow('rv','')}
+      <div class="mini" style="margin:12px 0 4px">Если Face ID не показал смены — касса за неделю</div>
+      ${sdRow('week8',lv(8),'<span>₸ и больше</span>')}${sdRow('week7',lv(7),'<span>₸ и больше</span>')}
+    </details>
+    <div class="sdend"><div id="sdPrev"></div>
+      <button class="btn" id="sdSave" onclick="saveScale()">Сохранить</button>
+      <div class="mini" style="margin-top:8px;text-align:center"><span>Действует с недели</span> ${f(curWeek)} – ${f(e)}. <span>Прошлые недели не меняются.</span></div></div>`);
+  sdPreview();
+}
+function sdSeason(k){SD.sel=k;scaleSheet();}
+function sdType(f,el){
+  const n=+el.value.replace(/\D/g,'').slice(0,9)||0;sdBox(f)[f]=n;
+  if(sdMoney(f)){el.value=n?sdFmt(n):'';}else el.value=n||'';
+  sdPreview();
+}
+function sdStep(f,d){
+  const o=sdBox(f),s=SD_STEP[f];o[f]=Math.max(sdMoney(f)?s:1,(+o[f]||0)+d*s);
+  document.getElementById('sd-'+f).value=sdMoney(f)?sdFmt(o[f]):o[f];sdPreview();
+}
+function sdError(){
+  const s=SD[SD.sel];
+  if(!(s.shift7>0&&s.shift8>s.shift7)||!(s.week7>0&&s.week8>s.week7))return 'Сумма для 8% должна быть больше, чем для 7%.';
+  if(!(SD.late7>0&&SD.late6>SD.late7))return 'Опозданий для 6% должно быть больше, чем для 7%.';
+  if(!(SD.rv>0))return 'Впишите, сколько отзывов гасят 1 опоздание.';
+  return '';
+}
+/* Что будет с выплатами по черновику: считаем тем же calc(), сами данные не трогаем */
+function sdTry(){
+  const w=W(),o=[DB.scales,DB.calcCfg,w.scale,w.scaleVals];
+  try{DB.scales={summer:SD.summer,winter:SD.winter};DB.calcCfg={...(o[1]||defaultCalcCfg()),late7:SD.late7,late6:SD.late6,reviewsPerLate:SD.rv};
+    w.scale=SD.sel;delete w.scaleVals;return calc();}
+  finally{DB.scales=o[0];DB.calcCfg=o[1];if(o[2]===undefined)delete w.scale;else w.scale=o[2];if(o[3]===undefined)delete w.scaleVals;else w.scaleVals=o[3];}
+}
+function sdPreview(){
+  const el=document.getElementById('sdPrev'),bt=document.getElementById('sdSave'),er=sdError();bt.disabled=!!er;
+  if(er)el.innerHTML=`<div class="note warn"><span>${er}</span></div>`;
+  else{
+    const r=sdTry(),rows=r.rows.filter(p=>p.fact>0),cnt=n=>rows.filter(p=>p.lvl===n).length;
+    el.innerHTML=!rows.length?'':`<div class="sdp"><div><span>Официантов:</span> ${[9,8,7,6].filter(cnt).map(n=>`<span class="lvl l${n}">${n}%</span> <b>${cnt(n)}</b>`).join(' ')}</div>
+      <div><span>Всего к выплате:</span> ${Math.round(SD.was.fund)===Math.round(r.fund)?`<b>${fmt(r.fund)}</b>`:`<span class="nw">${fmt(SD.was.fund)} →</span> <b class="nw">${fmt(r.fund)}</b>`}</div></div>`;
   }
+  trDom(el);
+}
+function saveScale(){
+  if(!isOwner()||!SD){closeSheet();return;}
+  if(sdError())return;
+  const w=W(),k=iso(curWeek),c=DB.calcCfg||defaultCalcCfg(),was=Math.round(calc().fund);
+  const L={late7:SD.late7,late6:SD.late6,reviewsPerLate:SD.rv};
+  const lateCh=Object.keys(L).some(x=>L[x]!==+(c[x]||10));
+  freezePast(k,null,lateCh);
+  DB.scales={summer:{...SD.summer},winter:{...SD.winter}};
+  if(lateCh)DB.calcCfg={...c,...L};
+  w.scale=SD.sel;delete w.scaleVals;DB.scaleNow={k:SD.sel,from:k};
+  scaleMsg={k,was,now:Math.round(calc().fund)};SD=null;
   save();closeSheet();render();
+  const el=document.querySelector('#p-calc .scl');if(el)el.scrollIntoView({block:'center'});
 }
 /* Кому сколько платить — первое, что видит хозяйка: имя · процент · сумма · почему. */
 function payTable(r){
@@ -1834,7 +1878,7 @@ function vMore(){
           • Процент — меньший из двух: что дала касса и что позволили опоздания.<br>
           • 9% ставится только вручную — в карточке официанта на вкладке «Расчёт».
         </div>
-        <button class="btn gh sm" style="margin-top:12px" onclick="go('calc')">Открыть «Шкала процентов»</button>
+        <button class="btn gh sm" style="margin-top:12px" onclick="go('calc');openScale()">Открыть «Шкала процентов»</button>
       </div>
 
       <h3 class="s">График работы</h3>
