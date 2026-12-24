@@ -236,15 +236,11 @@ option{background:#16223A;color:var(--ink)}
 
 .cols{display:grid;gap:12px;margin-bottom:12px}
 .ptn small{display:block;font-size:12.5px;color:var(--muted);font-weight:400;margin-top:2px}
-.scl .scrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
-.scb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:14px;border:2px solid var(--line2);background:var(--soft);color:var(--ink);font-size:17px;font-weight:600}
-.scb .ic{font-size:22px}.scb.on{border-color:#E6C36A;background:rgba(230,195,106,.16)}.scb:disabled{opacity:.75}
 .sch{font-size:13px;font-weight:700;opacity:.75;margin:14px 0 4px}.sct div.mini{display:block;font-size:13.5px;padding-top:8px}.sct div.mini span{flex:none}.sct div{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:15.5px}.sct b{margin-left:auto;white-space:nowrap}.sct span:not(.lvl){flex:1}
 .why{margin-top:10px;font-size:14px;line-height:1.7}.why b{font-weight:600}
 .f.big input{font-size:22px;padding:14px}.f.big span{font-size:15px}
 .nw{white-space:nowrap}.sclh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.sclh .s{margin:0 0 4px}.sclh .btn{width:auto;flex:none;padding:0 14px;min-height:46px}
 .scl3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}.scl3 div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:12px;background:var(--soft);text-align:center}.scl3 b{font-size:15px;white-space:nowrap}.scl3 small{color:var(--muted);font-size:12.5px}
-#sheet .scrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 6px}
 .sdr{display:flex;align-items:center;gap:10px;margin:8px 0;min-height:52px;flex-wrap:wrap}.sdr small{color:var(--muted);font-size:13.5px}.sdm{display:flex;align-items:center;gap:6px;flex:1;font-size:14.5px;flex-wrap:wrap}.sdr:has(.sdm){flex-wrap:nowrap}.sdr:has(.sdm) .sdn{flex:none;width:150px;min-width:0}.sdt{font-size:15.5px}
 .sdn{display:flex;flex:1;min-width:170px;max-width:230px;border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:var(--soft)}
 .sdn button{width:48px;min-height:50px;flex:none;font-size:24px;color:var(--ink);background:var(--chip);border:0}
@@ -741,10 +737,9 @@ const TR={
 "Показана прошлая неделя — текущая ещё не закончилась.":"Өткен апта көрсетілген — осы апта әлі біткен жоқ.",
 "Нажмите на имя — почему такой процент, смены, опоздания, 9%.":"Атын басыңыз — неге осы пайыз, ауысым, кешігу, 9%.","Без кассы в отчёте: ":"Есепте кассасы жоқ: ","Подробно — на вкладке «Расчёт».":"Толығы — «Есептеу» бөлімінде.","пусто — из Face ID: ":"бос болса — Face ID-ден: ","пусто — по кассе за неделю":"бос болса — апталық касса бойынша",
 "Нет связи с Face ID.":"Face ID-мен байланыс жоқ.","Смены и опоздания сейчас не учтены. Сообщите Даурену.":"Ауысым мен кешігу қазір есептелмеді. Дауренге хабарлаңыз.",
-"Смены и опоздания — из Face ID":"Ауысым мен кешігу — Face ID-ден","Шкала процентов":"Пайыз шкаласы","Летняя":"Жазғы","Зимняя":"Қысқы",
+"Смены и опоздания — из Face ID":"Ауысым мен кешігу — Face ID-ден","Шкала процентов":"Пайыз шкаласы",
 "касса за смену от":"ауысымдағы касса кемінде","если меньше":"одан аз болса","Опоздания:":"Кешігу:","— не больше 7%,":"— 7%-дан аспайды,","и больше — 6%.":"және одан көп — 6%.",
-"Зимние цифры ещё не вписаны — сейчас они как летние. Нажмите «Изменить цифры».":"Қысқы сандар әлі жазылмаған — қазір жазғымен бірдей. «Сандарды өзгерту» батырмасын басыңыз.",
-"Изменить цифры":"Сандарды өзгерту","Шкалу меняет хозяйка.":"Шкаланы өзгертуге рұқсат жоқ.","Зимняя шкала":"Қысқы шкала","Летняя шкала":"Жазғы шкала",
+"Изменить цифры":"Сандарды өзгерту","Шкалу меняет хозяйка.":"Шкаланы өзгертуге рұқсат жоқ.",
 "впишите суммы и нажмите «Сохранить»":"сомаларды жазып, «Сақтау» басыңыз","8% — если касса за смену от, ₸":"8% — ауысымдағы касса кемінде, ₸","7% — если касса за смену от, ₸":"7% — ауысымдағы касса кемінде, ₸",
 "Меньше — 6%.":"Одан аз — 6%.","Если смены неизвестны (по кассе за неделю)":"Ауысым белгісіз болса (апталық касса бойынша)",
 "8% — касса за неделю от, ₸":"8% — апталық касса кемінде, ₸","7% — касса за неделю от, ₸":"7% — апталық касса кемінде, ₸",
@@ -754,16 +749,15 @@ const TR={
 "смены неизвестны, касса за неделю":"ауысым белгісіз, апталық касса","касса за смену":"ауысымдағы касса","(было":"(болған",", отзывы сняли":", пікірлер алып тастады",
 "не больше 7%":"ең көбі 7%","не больше 6%":"ең көбі 6%","не мешают":"кедергі емес","Получается":"Нәтижесінде","— из-за опозданий":"— кешігуге байланысты","нет в Face ID":"Face ID-де жоқ",
 "Нажмите на имя — почему такой процент.":"Атын басыңыз — неге осы пайыз.","Итого":"Барлығы",
-"Ведомость оплаты официантов":"Даяшылардың жалақы ведомосы","шкала летняя":"жазғы шкала","шкала зимняя":"қысқы шкала","Ведомость":"Ведомость",
+"Ведомость оплаты официантов":"Даяшылардың жалақы ведомосы","Ведомость":"Ведомость",
 "Смен":"Ауысым","Опозданий":"Кешігу","Начислено":"Есептелді","Посуда":"Ыдыс","Аванс":"Аванс","Штраф":"Айыппұл","(вручную)":"(қолмен)",
 "нет в Face ID — смены и опоздания не учтены":"Face ID-де жоқ — ауысым мен кешігу есептелмеді",
-"Кафе «Жаксылык» — ведомость оплаты официантов":"«Жақсылық» кафесі — даяшылардың жалақы ведомосы","Неделя ":"Апта "," · шкала зимняя":" · қысқы шкала"," · шкала летняя":" · жазғы шкала",
+"Кафе «Жаксылык» — ведомость оплаты официантов":"«Жақсылық» кафесі — даяшылардың жалақы ведомосы","Неделя ":"Апта ",
 " · сформирована ":" · жасалды ","** Процент поставлен вручную":"** Пайыз қолмен қойылды",
 "Процент: касса за смену по шкале — и не выше, чем позволяют опоздания.":"Пайыз: шкала бойынша ауысымдағы касса — бірақ кешігу рұқсат еткеннен жоғары емес.",
 "* — нет в Face ID: смены и опоздания не учтены. ":"* — Face ID-де жоқ: ауысым мен кешігу есептелмеді. ",
 "К выплате = начислено − посуда − аванс − штраф.":"Төленетіні = есептелді − ыдыс − аванс − айыппұл.","Подпись хозяйки":"Басшының қолы","Подпись администратора":"Әкімшінің қолы","долг ":"қарыз ",
 "Все вошли в расчёт.":"Барлығы есептеуге кірді.","Нет в Face ID (опоздания не учтены): ":"Face ID-де жоқ (кешігу есептелмеді): ",
-"• Суммы для 8% и 7% — на вкладке «Расчёт», блок «Шкала процентов» (летняя и зимняя).":"• 8% пен 7% сомалары — «Есептеу» бөлімінде, «Пайыз шкаласы» (жазғы және қысқы).",
 "Опоздания и отзывы":"Кешігу мен пікірлер","Меняет только хозяйка.":"Өзгертуге рұқсат жоқ.",
 "Суммы для 8% и 7% меняются на вкладке «Расчёт» → «Шкала процентов».":"8% пен 7% сомалары «Есептеу» → «Пайыз шкаласы» бөлімінде өзгертіледі.",
 "Касса за смену":"Ауысымдағы касса","Опоздания за неделю":"Аптадағы кешігу","не больше — если опозданий от":"ең көбі — кешігу саны кемінде",
@@ -772,7 +766,7 @@ const TR={
 "Сколько отзывов гасят 1 опоздание":"Неше пікір 1 кешігуді жояды","Опоздания — одни для лета и зимы.":"Кешігу ережесі жазға да, қысқа да бірдей.",
 "Опозданий для 6% должно быть больше, чем для 7%.":"6%-дың кешігу саны 7%-дікінен көп болуы керек.","Впишите, сколько отзывов гасят 1 опоздание.":"Неше пікір 1 кешігуді жоятынын жазыңыз.",
 "• Суммы для 8% и 7% и опоздания меняются на вкладке «Расчёт», блок «Шкала процентов».":"• 8% пен 7% сомалары мен кешігу ережесі «Есептеу» бөлімінде, «Пайыз шкаласы» блогында өзгертіледі.",
-"Изменить шкалу":"Шкаланы өзгерту","и больше":"және одан көп","₸ и больше":"₸ және одан көп","Это касса за одну смену.":"Бұл — бір ауысымдағы касса.",
+"Процент поставила хозяйка:":"Пайызды басшы қойды:","Изменить шкалу":"Шкаланы өзгерту","и больше":"және одан көп","₸ и больше":"₸ және одан көп","Это касса за одну смену.":"Бұл — бір ауысымдағы касса.",
 "Опозданий за неделю":"Аптадағы кешігу","и больше —":"және одан көп —","✓ Сохранено.":"✓ Сақталды.","Выплаты этой недели не изменились.":"Бұл аптаның төлемдері өзгерген жоқ.","Всего к выплате:":"Барлығына төленеді:",
 "пока не нажмёте «Сохранить», ничего не изменится":"«Сақтау» баспайынша ештеңе өзгермейді","Касса за одну смену":"Бір ауысымдағы касса","Сколько опозданий за неделю":"Аптасына неше рет кешіккен",
 "не больше":"ең көбі","Редкие настройки":"Сирек керек баптаулар","Если Face ID не показал смены — касса за неделю":"Face ID ауысымды көрсетпесе — апталық касса",
@@ -841,7 +835,7 @@ function cloudSaveCfg(u,k){BASE=null;CLOUD.url=u.replace(/\/+$/,'');CLOUD.key=k;
   try{localStorage.setItem(CKEY,JSON.stringify({url:CLOUD.url,key:CLOUD.key}));}catch(e){}}
 function cloudOff(){CLOUD.on=false;CLOUD.state='off';try{localStorage.removeItem(CKEY);}catch(e){}syncBadge();render();}
 function authLoad(){try{Object.assign(AUTH,JSON.parse(localStorage.getItem(AKEY)||'{}'));}catch(e){}roleUpd().then(()=>{try{autoRender();}catch(_){}});}
-/* Роли (только интерфейс): пороги — все, кто вошёл; 9% — хозяйка и владелец; удаление/загрузка данных — только владелец. */
+/* Роли (только интерфейс): шкалу видят и меняют только хозяйка и владелец; 9% — все, кто вошёл; удаление/загрузка данных — только владелец. */
 const OWNER_H=['e4010389fd1ac2e75d68351656d63832f396d5e70cd659d70780339cb4f27b69','226eaa441786b1cefffe28a5569e0206c9cb3a4ecd525cf6057885f96294e33a'];
 let ROLE_H='';
 async function roleUpd(){const e=(AUTH.email||'').trim().toLowerCase();ROLE_H='';if(!e)return;
@@ -1169,7 +1163,7 @@ function payStaff(w){
   Object.entries(own).forEach(([nm,s])=>{fact[s.id]=(fact[s.id]||0)+(+w.revenue[nm]||0);if(!list.includes(s))list.push(s);});
   return {list,fact};
 }
-/* Шкала: летняя и зимняя. Неделя помнит свою; смена шкалы и правка цифр не трогают прошлые недели. */
+/* Шкала одна. В данных остались два старых слота (summer/winter): прошлые недели читают свой, при сохранении в оба пишутся одинаковые цифры. */
 const SCALE_KEYS=['shift8','shift7','week8','week7'];
 function scalesInit(){
   if(!DB.scales){const c=DB.calcCfg||defaultCalcCfg(),p={};SCALE_KEYS.forEach(k=>p[k]=c[k]);DB.scales={summer:{...p},winter:{...p}};}
@@ -1538,7 +1532,7 @@ function vCalc(){
     <div class="pad"><h2 class="t">Расчёт недели</h2>
       ${repUploadCard()}
       ${fgStatusLine()}
-      ${scaleCard(r)}
+      ${isOwner()?scaleCard(r):''}
       ${payTable(r)}
       ${r.rows.some(p=>p.fact>0)?`<h3 class="s">Подробно по каждому</h3><div class="cols">`+r.rows.filter(p=>p.fact>0||p.pay>0).sort((a,b)=>b.pay-a.pay).map(p=>`
         <div class="card pc${p.lvl===9?' gold':''}" id="pc-${p.s.id}">
@@ -1579,13 +1573,12 @@ function fgStatusLine(){
 }
 /* Шкала процентов. На вкладке — коротко, что действует; всё меняется в одном окне и только по «Сохранить». */
 let scaleMsg=null;
-const seasonName=k=>k==='winter'?'❄️ <span>Зимняя</span>':'☀️ <span>Летняя</span>';
 function scaleCard(r){
   scalesInit();
   const own=isOwner(),c=weekCfg(iso(curWeek),W());
   const m=scaleMsg&&scaleMsg.k===iso(curWeek)?scaleMsg:null;
   return `<div class="card scl">
-    <div class="sclh"><div><h3 class="s">Шкала процентов</h3><b>${seasonName(r.scale)}</b></div>${own?`<button class="btn sm" onclick="openScale()">✏️ <span>Изменить шкалу</span></button>`:''}</div>
+    <div class="sclh"><div><h3 class="s">Шкала процентов</h3></div>${own?`<button class="btn sm" onclick="openScale()">✏️ <span>Изменить шкалу</span></button>`:''}</div>
     <div class="scl3">
       <div><span class="lvl l8">8%</span><b>${fmt(c.shift8)}</b><small>и больше</small></div>
       <div><span class="lvl l7">7%</span><b>${fmt(c.shift7)}</b><small>и больше</small></div>
@@ -1593,7 +1586,7 @@ function scaleCard(r){
     </div>
     <div class="mini"><span>Это касса за одну смену.</span> <span>Опозданий за неделю</span> ${c.late7} — <span>не больше</span> 7%, ${c.late6} — <span>не больше</span> 6%.</div>
     ${m?`<div class="note ok" style="margin:12px 0 0"><b>✓ Сохранено.</b> ${m.was===m.now?'<span>Выплаты этой недели не изменились.</span>':`<span>Всего к выплате:</span> <span class="nw">${fmt(m.was)} →</span> <b class="nw">${fmt(m.now)}</b>`}</div>`:''}
-    ${own?'':`<div class="mini" style="margin-top:10px">Шкалу меняет хозяйка.</div>`}
+    
   </div>`;
 }
 /* прошлые недели запоминают свою шкалу и цифры — переключение и правка их не меняют */
@@ -1630,11 +1623,9 @@ function sdRow(f,tag,after){
 }
 function scaleSheet(){
   const lv=n=>`<span class="lvl l${n}">${n}%</span>`,mx=n=>`<span class="sdm"><span>и больше —</span> <span>не больше</span> ${lv(n)}</span>`;
-  const b=(k,ic,n)=>`<button type="button" class="scb${SD.sel===k?' on':''}" onclick="sdSeason('${k}')"><span class="ic">${ic}</span><span>${n}</span></button>`;
   const e=new Date(curWeek);e.setDate(e.getDate()+6);const f=x=>String(x.getDate()).padStart(2,'0')+'.'+String(x.getMonth()+1).padStart(2,'0');
   sheet(`<div class="sh"><div><b>Шкала процентов</b><span>пока не нажмёте «Сохранить», ничего не изменится</span></div>
       <button class="x" onclick="closeSheet()">×</button></div>
-    <div class="scrow">${b('summer','☀️','Летняя')}${b('winter','❄️','Зимняя')}</div>
     <h3 class="s">Касса за одну смену</h3>
     ${sdRow('shift8',lv(8),'<span>₸ и больше</span>')}
     ${sdRow('shift7',lv(7),'<span>₸ и больше</span>')}
@@ -1652,7 +1643,6 @@ function scaleSheet(){
       <div class="mini" style="margin-top:8px;text-align:center"><span>Действует с недели</span> ${f(curWeek)} – ${f(e)}. <span>Прошлые недели не меняются.</span></div></div>`);
   sdPreview();
 }
-function sdSeason(k){SD.sel=k;scaleSheet();}
 function sdType(f,el){
   const n=+el.value.replace(/\D/g,'').slice(0,9)||0;sdBox(f)[f]=n;
   if(sdMoney(f)){el.value=n?sdFmt(n):'';}else el.value=n||'';
@@ -1693,7 +1683,7 @@ function saveScale(){
   const L={late7:SD.late7,late6:SD.late6,reviewsPerLate:SD.rv};
   const lateCh=Object.keys(L).some(x=>L[x]!==+(c[x]||10));
   freezePast(k,null,lateCh);
-  DB.scales={summer:{...SD.summer},winter:{...SD.winter}};
+  DB.scales={summer:{...SD[SD.sel]},winter:{...SD[SD.sel]}};
   if(lateCh)DB.calcCfg={...c,...L};
   w.scale=SD.sel;delete w.scaleVals;DB.scaleNow={k:SD.sel,from:k};
   scaleMsg={k,was,now:Math.round(calc().fund)};SD=null;
@@ -1756,19 +1746,18 @@ function openWeekly(sid){
       <input type="number" inputmode="numeric" id="wkPo" value="${(w.posuda||{})[sid]??''}"></label>
     <label class="f"><span>Авансы, ₸ (вычитается)</span>
       <input type="number" inputmode="numeric" id="wkAv" value="${(w.avans||{})[sid]??''}"></label>
-    ${isOwner()?`<h3 class="s">9% вручную</h3>
-    <label class="f"><span>Уровень</span><select id="wkOv">
+    <h3 class="s">9% вручную</h3>
+    ${!isOwner()&&!ADMIN9?`<div class="mini" style="margin:6px 0 14px">9% назначает только хозяйка.</div>`:ovLocked(w,sid)?`<div class="mini" style="margin:6px 0 14px"><span>Процент поставила хозяйка:</span> ${w.overrideLevel[sid]}%</div>`:`<label class="f"><span>Уровень</span><select id="wkOv">
       <option value="">Не назначать — считать автоматически</option>
-      <option value="9" ${(w.overrideLevel||{})[sid]==='9'||(w.overrideLevel||{})[sid]===9?'selected':''}>9%</option>
-      <option value="8" ${(w.overrideLevel||{})[sid]==='8'||(w.overrideLevel||{})[sid]===8?'selected':''}>8%</option>
-      <option value="7" ${(w.overrideLevel||{})[sid]==='7'||(w.overrideLevel||{})[sid]===7?'selected':''}>7%</option>
-      <option value="6" ${(w.overrideLevel||{})[sid]==='6'||(w.overrideLevel||{})[sid]===6?'selected':''}>6%</option>
+      ${(isOwner()?[9,8,7,6]:[9]).map(n=>`<option value="${n}" ${+(w.overrideLevel||{})[sid]===n?'selected':''}>${n}%</option>`).join('')}
     </select></label>
     <label class="f"><span>Причина</span>
-      <textarea id="wkRe" rows="2" placeholder="за что именно">${(w.overrideReason||{})[sid]||''}</textarea></label>`
-    :`<div class="mini" style="margin:6px 0 14px">9% назначает только хозяйка.${(w.overrideLevel||{})[sid]?` Сейчас: ${(w.overrideLevel||{})[sid]}%.`:''}</div>`}
+      <textarea id="wkRe" rows="2" placeholder="за что именно">${(w.overrideReason||{})[sid]||''}</textarea></label>`}
     <button class="btn" onclick="saveWeekly('${sid}')">Сохранить</button>`);
 }
+/* 9% ставят и админ, и хозяйка. Вручную 8/7/6 — только хозяйка: админ их не меняет. */
+const ADMIN9=false;
+function ovLocked(w,sid){const v=+((w.overrideLevel||{})[sid]||0);return !isOwner()&&v>0&&v!==9;}
 function saveWeekly(sid){
   const w=W();
   const rv=document.getElementById('wkRv').value,
@@ -1779,7 +1768,7 @@ function saveWeekly(sid){
   if(sh==='')delete w.shiftsManual[sid];else w.shiftsManual[sid]=+sh;
   if(po==='')delete w.posuda[sid];else w.posuda[sid]=+po;
   if(av==='')delete w.avans[sid];else w.avans[sid]=+av;
-  if(ovEl&&isOwner()){const ov=ovEl.value,re=reEl?reEl.value.trim():'';
+  if(ovEl&&!ovLocked(w,sid)&&(isOwner()||['','9'].includes(ovEl.value))){const ov=ovEl.value,re=reEl?reEl.value.trim():'';
     if(ov===''){delete w.overrideLevel[sid];delete w.overrideReason[sid];}
     else{w.overrideLevel[sid]=+ov;w.overrideReason[sid]=re;}}
   closeSheet();render();
@@ -1793,9 +1782,9 @@ function weekTitle(){
 }
 const LX=s=>LANG==='kz'?swap(s):s;
 function exportXls(){
-  const r=calc(),rows=payRows(r),t=weekTitle(),sc=r.scale==='winter'?'зимняя':'летняя';
+  const r=calc(),rows=payRows(r),t=weekTitle();
   const H=['№','Официант','Смен','Опозданий','Касса','%','Начислено','Посуда','Аванс','Штраф','К выплате'].map(LX);
-  const aoa=[[LX('Ведомость оплаты официантов')+' · '+t.from+' – '+t.to+' · '+LX('шкала '+sc)],[],H];
+  const aoa=[[LX('Ведомость оплаты официантов')+' · '+t.from+' – '+t.to],[],H];
   let tot={fact:0,acc:0,posuda:0,avans:0,fine:0,pay:0};
   rows.forEach((p,i)=>{const acc=Math.round(p.fact*p.lvl/100);
     tot.fact+=p.fact;tot.acc+=acc;tot.posuda+=p.posuda;tot.avans+=p.avans;tot.fine+=p.fine;tot.pay+=p.pay;
@@ -1816,7 +1805,7 @@ function printPdf(){
   const m=v=>v?fmt(v):'—';
   const html=`
     <div class="pr-h"><b>Кафе «Жаксылык» — ведомость оплаты официантов</b>
-      <span>Неделя ${t.from} – ${t.to} · шкала ${r.scale==='winter'?'зимняя':'летняя'} · сформирована ${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}</span></div>
+      <span>Неделя ${t.from} – ${t.to} · сформирована ${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}</span></div>
     <table class="pr"><thead><tr>
       <th class="n">№</th><th>Официант</th><th class="n">Смен</th><th class="n">Опозданий</th><th class="n">Касса</th><th class="n">%</th>
       <th class="n">Начислено</th><th class="n">Посуда</th><th class="n">Аванс</th><th class="n">Штраф</th><th class="n">К выплате</th></tr></thead>
@@ -1874,11 +1863,11 @@ function vMore(){
       <h3 class="s">Правила расчёта</h3>
       <div class="card">
         <div class="mini" style="line-height:1.75">
-          • Суммы для 8% и 7% и опоздания меняются на вкладке «Расчёт», блок «Шкала процентов».<br>
+          ${isOwner()?'• Суммы для 8% и 7% и опоздания меняются на вкладке «Расчёт», блок «Шкала процентов».<br>':''}
           • Процент — меньший из двух: что дала касса и что позволили опоздания.<br>
           • 9% ставится только вручную — в карточке официанта на вкладке «Расчёт».
         </div>
-        <button class="btn gh sm" style="margin-top:12px" onclick="go('calc');openScale()">Открыть «Шкала процентов»</button>
+        ${isOwner()?`<button class="btn gh sm" style="margin-top:12px" onclick="go('calc');openScale()">Открыть «Шкала процентов»</button>`:''}
       </div>
 
       <h3 class="s">График работы</h3>
