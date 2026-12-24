@@ -1747,7 +1747,7 @@ function openWeekly(sid){
     <label class="f"><span>Авансы, ₸ (вычитается)</span>
       <input type="number" inputmode="numeric" id="wkAv" value="${(w.avans||{})[sid]??''}"></label>
     <h3 class="s">9% вручную</h3>
-    ${!isOwner()&&!ADMIN9?`<div class="mini" style="margin:6px 0 14px">9% назначает только хозяйка.</div>`:ovLocked(w,sid)?`<div class="mini" style="margin:6px 0 14px"><span>Процент поставила хозяйка:</span> ${w.overrideLevel[sid]}%</div>`:`<label class="f"><span>Уровень</span><select id="wkOv">
+    ${ovLocked(w,sid)?`<div class="mini" style="margin:6px 0 14px"><span>Процент поставила хозяйка:</span> ${w.overrideLevel[sid]}%</div>`:`<label class="f"><span>Уровень</span><select id="wkOv">
       <option value="">Не назначать — считать автоматически</option>
       ${(isOwner()?[9,8,7,6]:[9]).map(n=>`<option value="${n}" ${+(w.overrideLevel||{})[sid]===n?'selected':''}>${n}%</option>`).join('')}
     </select></label>
@@ -1756,7 +1756,6 @@ function openWeekly(sid){
     <button class="btn" onclick="saveWeekly('${sid}')">Сохранить</button>`);
 }
 /* 9% ставят и админ, и хозяйка. Вручную 8/7/6 — только хозяйка: админ их не меняет. */
-const ADMIN9=false;
 function ovLocked(w,sid){const v=+((w.overrideLevel||{})[sid]||0);return !isOwner()&&v>0&&v!==9;}
 function saveWeekly(sid){
   const w=W();
